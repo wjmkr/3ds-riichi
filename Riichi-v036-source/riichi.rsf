@@ -13,3 +13,14 @@ Option:
   MediaFootPadding: false
   EnableCrypt: false
   EnableCompress: true
+AccessControlInfo:
+  ServiceAccessControl:
+    - "APT:U"
+    - "srv:"
+    - "fs:USER"
+    - "gsp::Gpu"
+    - "hid:USER"
+    - "dsp::DSP"
+    - "ptm:u"
+    - "ndm:u"
+    - "ac:u"
