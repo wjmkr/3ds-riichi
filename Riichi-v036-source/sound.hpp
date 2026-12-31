@@ -26,7 +26,7 @@ void result(const Score& r,const Hand& hand,bool manual){
  if(manual){queue.clear();resume=true;return;}
  int red=0;
  for(int t:hand.tiles)red+=t>=34;
- for(auto g:hand.calls)red+=g.red>=34;
+ for(auto g:hand.calls)red+=g.red>=34?1+(g.red-34)/3:0;
  std::string key=r.total?(std::string(hand.ts?"T":"R")+r.names+r.limit+std::to_string(red)):"";
  bool changed=hand.reach!=declared;
  declared=hand.reach;
