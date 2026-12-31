@@ -128,7 +128,7 @@ struct Hand{
   fill(c,c+34,0);bonus=addDora;w=norm(tiles.back());
   for(int i:tiles){c[norm(i)]++;bonus+=i>=34;}
   copy(c,c+34,all);
-  for(auto g:calls)bonus+=g.red>=34;
+  for(auto g:calls)bonus+=g.red>=34?1+(g.red-34)/3:0;
   for(auto [t,k,red]:calls)for(int j=0;j<3+(k>=2);j++)all[t+(k?0:j)]++;
   for(int i:ind)bonus+=all[nextTile(i)];
   if(reach&&closed())for(int i:ura)bonus+=all[nextTile(i)];
