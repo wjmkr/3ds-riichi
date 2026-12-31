@@ -43,7 +43,7 @@ int main(){
  smartY();assert(!panel&&a.calls.size()==1&&a.calls[0].t==4&&a.tiles.size()==1);
  undo();assert(a.tiles.size()==4&&a.calls.empty());
  a={};for(int i:{34,5,6})put(i);
- smartY();assert(a.calls[0].red==34);put(34);assert(a.tiles.empty());
+ smartY();assert(a.calls[0].red==34);put(34);assert(a.tiles.size()==1&&a.tiles.back()==34);
  a={};cursor=4;for(int i=0;i<3;i++)put(4);
  smartY();assert(panel==3);
  fp=fopen("/tmp/triple","wb");bottom();fwrite(buf,1,320*240*3,fp);fclose(fp);
@@ -118,4 +118,18 @@ int main(){
  a={};a.calls={{27,1}};a.tiles={28,28,28,29,29,29,30,30,30,4,4};checkDouble(a,2,1);
  a.calls={{31,1}};a.tiles={32,32,32,33,33,33,27,27,27,28,28};checkDouble(a,2,0);
  a={};a.tiles={27,27,27,28,28,28,29,29,29,30,30,30,31,31};checkDouble(a,5,2);
+
+ // v0.37: red fives share the physical four-copy limit with normal fives.
+ a={}; mode=panel=0; for(int i=0;i<4;i++)put(34);
+ assert(a.tiles.size()==4); put(34); put(4); assert(a.tiles.size()==4);
+ a={}; put(4);for(int i=0;i<4;i++)put(34);assert(a.tiles.size()==4);
+ a={}; assert(a.tiles.empty()&&a.calls.empty());
+ for(language=0;language<3;language++){
+   assert(!localized("패 입력").empty());
+   buf=screen; top(); bottom();
+ }
+ language=1;assert(localized("패 입력")=="Tiles");
+ language=2;assert(localized("패 입력")=="牌入力");
+ language=0;
 }
+

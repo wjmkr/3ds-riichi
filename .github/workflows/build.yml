@@ -14,7 +14,7 @@ jobs:
       - name: Download source
         run: |
           apt-get update
-          apt-get install -y curl unzip git build-essential
+          apt-get install -y curl unzip git build-essential python3
           curl -fL https://github.com/wjmkr/3ds-riichi/archive/refs/heads/main.zip -o source.zip
           unzip -q source.zip
           cp -a 3ds-riichi-main/. .
@@ -29,6 +29,23 @@ jobs:
           make -C /tmp/Project_CTR/makerom
           install -m 755 /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
 
+      - name: Install bannertool
+        run: |
+          curl -fL https://github.com/Epicpkmn11/bannertool/releases/download/v1.2.2/bannertool.zip -o /tmp/bannertool.zip
+          echo "e4259c08fe8944ebadd5f4b96f9a8603e5427338074cfc46323fbbc3410d51ed  /tmp/bannertool.zip" | sha256sum -c -
+          unzip -oj /tmp/bannertool.zip 'linux-x86_64/bannertool' -d /usr/local/bin
+          chmod +x /usr/local/bin/bannertool
+
+      - name: Package HOME Menu assets
+        working-directory: Riichi-v036-source
+        run: |
+          python3 -c 'import wave; w=wave.open("banner-silent.wav","wb"); w.setparams((1,2,22050,0,"NONE","not compressed")); w.writeframes(bytes(44100)); w.close()'
+          bannertool makesmdh -s "Riichi" -l "Mahjong Calculator" -p "wjmkr" -i v037-assets/icon-48.png -o Riichi.smdh
+          bannertool makebanner -i v037-assets/banner.png -a banner-silent.wav -o Riichi.bnr
+          test -s Riichi.smdh
+          test -s Riichi.bnr
+          "$DEVKITPRO/tools/bin/3dsxtool" Riichi.elf Riichi-v037.3dsx --smdh=Riichi.smdh
+
       - name: Build CIA
         working-directory: Riichi-v036-source
         run: |
@@ -37,9 +54,11 @@ jobs:
             -target t \
             -desc app:4 \
             -exefslogo \
-            -rsf riichi.rsf
+            -rsf riichi.rsf \
+            -icon Riichi.smdh \
+            -banner Riichi.bnr
           test -s Riichi-v037.cia
-          cp Riichi.3dsx Riichi-v037.3dsx
+          test -s Riichi-v037.3dsx
 
       - name: Upload files
         uses: actions/upload-artifact@v4

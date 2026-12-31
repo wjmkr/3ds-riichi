@@ -5,6 +5,8 @@
 #include <cstdio>
 #endif
 #include "art.h"
+#include "localize.hpp"
+#include "v037_art.h"
 #include "start.h"
 #include "sound.hpp"
 using S=string;
@@ -36,10 +38,14 @@ void rounded(int x,int y,int w,int h,int r,int color){
   }
  }
 }
-void label(int x,int y,S s,int col=ink,int scale=1){
+int textWidth(const S& s){int len=0;for(U c:s)len+=c<128?8:c==0xee?18:c>=192?14:0;return len;}
+void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
+ s=localized(s);
+ int end=x+maxW;
  for(size_t i=0;i<s.size();){
   int l=(U)s[i]<128?1:3;
   auto key=s.substr(i,l);i+=l;
+  if(x+textWidth(key)*scale>end)break;
   if(l==3&&(U)key[0]==0xee&&(U)key[1]==0x80&&(U)key[2]<=0x86){
    auto icon=padIcons[(U)key[2]-128];
    for(int v=0;v<18;v++)for(int u=0;u<18;u++){
@@ -55,6 +61,7 @@ void label(int x,int y,S s,int col=ink,int scale=1){
   bool big=scale==2&&id>=0&&id<12;
   int size=big?2:1,step=scale/size;
   const U* mask=big?largeFont[id]:j<glyphCount?font[j]:nullptr;
+  if(!mask){for(int k=0;k<extraGlyphCount;k++)if(key==extraKeys[k]){mask=extraFont[k];break;}}
   if(mask)for(int v=0;v<18*size;v++)for(int u=0;u<(l==1?8:14)*size;u++){
    int alpha=mask[v*14*size+u],xx=x+u*step,yy=y+v*step;
    if(!alpha||xx<0||xx>=width||yy<0||yy>=240)continue;
@@ -67,14 +74,15 @@ void label(int x,int y,S s,int col=ink,int scale=1){
  }
 }
 #include "hand_art.h"
-void tile(int x,int y,int t,bool hand=false){
- int w=hand?26:24,h=hand?39:36;
+void tile(int x,int y,int t,bool hand=false,bool palette=false){
+ int w=palette?30:hand?26:24,h=hand?39:36;
  rounded(x,y+1,w,h-2,5,0x506e7b);
  rounded(x+1,y+2,w-2,h-4,4,t==37?0xffcf57:0xffffff);
  for(int v=2;v<h-2;v++)for(int u=1;u<w-1;u++){
  int dx=max(0,9-2*min(u,w-1-u)),dy=max(0,11-2*min(v,h-1-v));
  if(dx*dx+dy*dy>64)continue;
- auto p=hand?handArt[t][v*w+u]:art[t][v*w+u];
+ int sw=hand?26:24,su=u*sw/w;
+ auto p=(t>=31&&t<=33)?(hand?dragonHand[t-31][v*sw+su]:dragonArt[t-31][v*sw+su]):(hand?handArt[t][v*sw+su]:art[t][v*sw+su]);
  int col=p[0]*65536+p[1]*256+p[2];
  if(t!=37){int lift=min(33,max(0,min({int(p[0]),int(p[1]),int(p[2])})-160));
  col=(min(255,p[0]+lift)<<16)|(min(255,p[1]+lift)<<8)|min(255,p[2]+lift);}
@@ -118,6 +126,7 @@ void undo(){
 int cursor=0,panel=0,choice=0;
 constexpr int lime=0xbaff32,ice=0x82efff,amberLed=0xffce54;
 void points(int x,int y,S text,bool big=false){
+ text=localized(text);
  int w=big?23:10,h=big?32:15,color=big?lime:ice;
  for(size_t i=0;i<text.size();){
   char c=text[i];
@@ -140,11 +149,12 @@ void points(int x,int y,S text,bool big=false){
 int detailPage=0;
 void scoreCell(int x,int y,int w,int height,S s,int color,int fill,int scale=1){
  int len=0;
- for(U c:s)len+=c<128?8:c>=192?14:0;
+ for(U c:localized(s))len+=c<128?8:c>=192?14:0;
  int radius=min(11,height/4);
  rounded(x,y,w,height,radius,color);
  rounded(x+1,y+1,w-2,height-2,radius-1,fill);
- label(x+(w-len*scale)/2,y+(height-18*scale)/2,s,color,scale);
+ if(len*scale>w-4)scale=1;
+ label(x+max(2,(w-len*scale)/2),y+(height-18*scale)/2,s,color,scale,w-4);
 }
 Score shown;
 vector<int> savedInput;
@@ -185,10 +195,10 @@ void top(){
  rounded(8,6,4,16,2,amberLed);
 #endif
  label(18,5,manual?"수동 계산":ready?"판정 결과":"패 입력",0xffffff);
- label(184,5,winds[a.wind]+"장  "+winds[a.seat]+"가",0xffffff);
+ label(language?164:184,5,language==1?localized(winds[a.wind])+" / "+localized(winds[a.seat]):winds[a.wind]+"장  "+winds[a.seat]+"가",0xffffff);
  rounded(266,3,58,22,10,ready?(a.ts?tsumoColor:ronColor):box);
- label(ready&&!a.ts?288:281,5,ready?(a.ts?"쯔모":"론"):"대기",ready?0xffffff:ink);
- label(333,5,num(a.hon)+"본장",0xffffff);
+ label(language?270:ready&&!a.ts?288:281,5,ready?(a.ts?"쯔모":"론"):"대기",ready?0xffffff:ink);
+ label(333,5,language==1?"H "+num(a.hon):num(a.hon)+"본장",0xffffff);
  int x=5;
  if(!manual){
  rect(0,28,400,42,rack);
@@ -228,7 +238,7 @@ void top(){
  if(!manual&&count<14)r.names=num(count)+" / 14"+(hints?"   마지막 손패가 화료패":"");
  if(!manual&&!r.total)label(10,91,r.names);
  int cap=6;
- for(auto &item:r.items)if(item.first.size()>15||r.multiple)cap=4;
+ for(auto &item:r.items)if(language||item.first.size()>15||r.multiple)cap=4;
  int pages=(r.items.size()+cap-1)/cap;
  if(pages<=1)detailPage=0;
  else {detailPage%=pages;label(125,5,num(detailPage+1)+"/"+num(pages),amberLed);}
@@ -241,12 +251,13 @@ void top(){
   bool dbl=r.multiple&&value==2;
   int tagWidth=dbl?62:44;
   S tag=r.multiple?(dbl?"2배역만":"역만"):num(value)+"판";
+  if(language==1){tag=r.multiple?(dbl?"2x":"YK"):num(value)+"h";tagWidth=36;}
 
   rounded(left,y,cell-5,22,6,r.multiple?0xffe9ba:0xe1efeb);
-  label(left+6,y+2,name);
+  label(left+6,y+2,name,ink,1,cell-tagWidth-14);
   int badge=r.multiple?0x803813:accent;
   rounded(left+cell-tagWidth-5,y,tagWidth,22,6,badge);
-  int tw=0;for(U c:tag)tw+=c<128?8:c>=192?14:0;
+  int tw=0;for(U c:localized(tag))tw+=c<128?8:c>=192?14:0;
   label(left+cell-5-(tagWidth+tw)/2,y+2,tag,0xffffff);
 
  }
@@ -266,7 +277,7 @@ void top(){
  }
  rect(0,207,400,33,0xe1ecf1);
  if(msg.size())label(8,211,msg,warm);
- else if(pages>1)label(10,211,"SELECT  다음 역 목록",accent);
+ else if(pages>1)label(10,211,language==0?"SELECT+R  다음 역 목록":"SELECT+R: next page",accent);
  else if(panel)label(10,211," 이동      선택      닫기",accent);
  else if(manual||settings){
   label(10,211,"  돌아가기");
@@ -293,8 +304,10 @@ bool button(int x,int y,int w,int ht,S s,bool on=false,bool selected=false){
  int tone=ron?ronColor:tsumo?tsumoColor:accent;
  int pale=ron?0xffdce1:tsumo?0xd6e6ff:s=="초기화"?0xffdad2:box;
  rounded(x+pad,y+pad,w-2*pad,ht-2*pad,r-pad+2,on?tone:pale);
- int len=0;for(U c:s)len+=c<128?8:(c==0xee?18:c>=192?14:0);
- label(x+(w-len)/2,y+(ht-18)/2,s,on?0xffffff:(ron||tsumo?tone:s=="초기화"?warm:ink));
+ S shownText=localized(s);
+ if(language==1){if(s==" 론")shownText="Ron";else if(s==" 쯔모")shownText="Tsumo";else if(s=="더블리치")shownText="D.Riichi";}
+ int len=0;for(U c:shownText)len+=c<128?8:(c==0xee?18:c>=192?14:0);
+ label(x+max(2,(w-len)/2),y+(ht-18)/2,shownText,on?0xffffff:(ron||tsumo?tone:s=="초기화"?warm:ink),1,w-4);
  return tx>=x&&tx<x+w&&ty>=y&&ty<y+ht;
 }
 
@@ -407,8 +420,8 @@ void conditions(){
  rect(0,34,320,206,paper);
  auto tab=[&](int x,int y,int w,int ht,S s,int fill){
   rounded(x+1,y+1,w-2,ht-2,8,fill);
-  int len=0;for(U c:s)len+=c<128?8:(c==0xee?18:c>=192?14:0);
-  label(x+(w-len)/2,y+(ht-18)/2,s,fill==white||fill==amber?navy:0xffffff);
+  int len=0;for(U c:localized(s))len+=c<128?8:(c==0xee?18:c>=192?14:0);
+  label(x+max(2,(w-len)/2),y+(ht-18)/2,s,fill==white||fill==amber?navy:0xffffff,1,w-4);
   return tx>=x&&tx<x+w&&ty>=y&&ty<y+ht;
  };
  label(37,34,"연풍패 머리",navy);label(212,34,"절상만관",navy);
@@ -455,7 +468,7 @@ void bottom(){
  int pos=i<27?i/9*10+i%9:i<34?30+i-27:10*(i-34)+9;
  int x=pos%10*32,y=35+pos/10*40;
  if(pos==cursor){rounded(x+1,y,30,40,8,0xb92313);rounded(x+2,y+1,28,38,7,0xff701d);}
- tile(x+3,y,i,true);
+ tile(x+1,y,i,true,true);
  if(tx>=x&&tx<x+32&&ty>=y&&ty<y+40){cursor=pos;put(i);}
  }
  if(button(224,155,96,40," 취소"))undo();
@@ -498,7 +511,10 @@ int main(){
  else if(k&(KEY_L|KEY_R)) sound::effect(5);
  else if(k&(KEY_A|KEY_TOUCH)) sound::effect(4);
  else if(k&(KEY_DUP|KEY_DDOWN|KEY_DLEFT|KEY_DRIGHT)) sound::effect(3);
- if(k&KEY_SELECT)detailPage++;
+ static bool selectUsed=false;
+ if(k&KEY_SELECT)selectUsed=false;
+ if((k&KEY_R)&&(hidKeysHeld()&KEY_SELECT)){detailPage++;selectUsed=true;k&=~KEY_R;}
+ if((hidKeysUp()&KEY_SELECT)&&!selectUsed)language=(language+1)%3;
  if(k&KEY_L)shoulder(false);else if(k&KEY_R)shoulder(true);
  if(k&KEY_X)openPanel(2);
  else if(k&KEY_Y)smartY();
@@ -515,3 +531,4 @@ int main(){
  gfxExit();
 }
 #endif
+
