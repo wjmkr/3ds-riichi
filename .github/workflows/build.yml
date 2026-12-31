@@ -28,7 +28,13 @@ jobs:
           apt-get install -y git build-essential
           git clone --recursive https://github.com/3DSGuy/Project_CTR.git /tmp/Project_CTR
           make -C /tmp/Project_CTR/makerom
-          cp /tmp/Project_CTR/makerom/makerom /usr/local/bin/makerom
+          MAKEROM=$(find /tmp/Project_CTR -type f -name makerom -executable | head -n 1)
+          if [ -z "$MAKEROM" ]; then
+            echo "makerom executable not found"
+            find /tmp/Project_CTR -type f -executable
+            exit 1
+          fi
+          install -m 755 "$MAKEROM" /usr/local/bin/makerom
 
       - name: Build CIA
         working-directory: Riichi-v036-source
