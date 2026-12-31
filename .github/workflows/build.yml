@@ -40,9 +40,12 @@ jobs:
         working-directory: Riichi-v036-source
         run: |
           makerom -f cia -o Riichi-v036.cia \
-            -elf Riichi.elf -target t \
-            -exefslogo -major 0 -minor 36 \
+            -elf Riichi.elf \
+            -target t \
+            -desc app:4 \
+            -exefslogo \
             -rsf riichi.rsf
+
 
       - name: Upload files
         uses: actions/upload-artifact@v4
