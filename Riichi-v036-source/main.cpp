@@ -39,14 +39,32 @@ void rounded(int x,int y,int w,int h,int r,int color){
   }
  }
 }
-int textWidth(const S& s){int len=0;for(U c:s)len+=c<128?8:c==0xee?18:c>=192?14:0;return len;}
+#include "latin.h"
+bool useLatin(U c){return language==1&&c>=32&&c<=126;}
+int advanceFor(U c){
+ if(useLatin(c))return latin[c-32].advance;
+ return c<128?8:c==0xee?18:c>=192?14:0;
+}
+int textWidth(const S& s){int len=0;for(U c:s)len+=advanceFor(c);return len;}
 void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
  s=localized(s);
  int end=x+maxW;
  for(size_t i=0;i<s.size();){
   int l=(U)s[i]<128?1:3;
   auto key=s.substr(i,l);i+=l;
-  if(x+textWidth(key)*scale>end)break;
+  const bool latinText=scale==1&&useLatin((U)key[0]);
+  const int advance=scale==2&&l==1?16:advanceFor((U)key[0])*scale;
+  if(x+advance>end)break;
+  if(latinText){
+   const auto& g=latin[(U)key[0]-32];
+   for(int v=0;v<g.h;v++)for(int u=0;u<g.w;u++){
+    int xx=x+g.left+u,yy=y+g.top+v,alpha=g.mask[v*g.w+u];
+    if(!alpha||xx<0||xx>=min(width,end)||yy<0||yy>=240)continue;
+    U* dst=buf+3*(xx*240+239-yy);
+    for(int ch=0;ch<3;ch++)dst[ch]=(dst[ch]*(255-alpha)+((col>>(8*ch))&255)*alpha+127)/255;
+   }
+   x+=advance;continue;
+  }
   if(l==3&&(U)key[0]==0xee&&(U)key[1]==0x80&&(U)key[2]<=0x86){
    auto icon=padIcons[(U)key[2]-128];
    for(int v=0;v<18;v++)for(int u=0;u<18;u++){
@@ -71,7 +89,7 @@ void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
    for(int ch=0;ch<3;ch++)rgb|=((dst[ch]*(255-alpha)+((col>>(8*ch))&255)*alpha+127)/255)<<(8*ch);
    rect(xx,yy,step,step,rgb);
   }
-  x+=(l==1?8:14)*scale;
+  x+=advance;
  }
 }
 // Measure the rendered translation, including the wider button icons.
@@ -139,7 +157,7 @@ void points(int x,int y,S text,bool big=false){
   char c=text[i];
   if(c<'0'||c>'9'){
    int len=(U)c<128?1:3;
-   label(x,y-2,text.substr(i,len),0xe0edff);i+=len;x+=len==1?6:14;continue;
+   label(x,y-2,text.substr(i,len),0xe0edff);i+=len;x+=language==1?advanceFor((U)c):(len==1?6:14);continue;
   }
   int skip=c=='1'?(big?12:5):0; x-=skip;
   const U* mask=big?totalDigits[c-'0']:payDigits[c-'0'];
@@ -155,8 +173,7 @@ void points(int x,int y,S text,bool big=false){
 }
 int detailPage=0;
 void scoreCell(int x,int y,int w,int height,S s,int color,int fill,int scale=1){
- int len=0;
- for(U c:localized(s))len+=c<128?8:c>=192?14:0;
+ int len=textWidth(localized(s));
  int radius=min(11,height/4);
  rounded(x,y,w,height,radius,color);
  rounded(x+1,y+1,w-2,height-2,radius-1,fill);
@@ -289,7 +306,7 @@ void top(){
   label(left+6,y+2,name,ink,1,cell-tagWidth-14);
   int badge=r.multiple?0x803813:accent;
   rounded(left+cell-tagWidth-5,y,tagWidth,22,6,badge);
-  int tw=0;for(U c:localized(tag))tw+=c<128?8:c>=192?14:0;
+  int tw=textWidth(localized(tag));
   label(left+cell-5-(tagWidth+tw)/2,y+2,tag,0xffffff);
 
  }
@@ -337,12 +354,12 @@ bool button(int x,int y,int w,int ht,S s,bool on=false,bool selected=false){
  int pale=ron?0xffdce1:tsumo?0xd6e6ff:s=="초기화"?0xffdad2:box;
  rounded(x+pad,y+pad,w-2*pad,ht-2*pad,r-pad+2,on?tone:pale);
  S shownText=localized(s);
- if(language==1&&s=="더블리치"&&w<=106)shownText="D.Riichi";
+ if(language==1&&s=="더블리치"&&w<=106)shownText="D. Riichi";
  if(language==2&&s=="더블리치"&&w<=84)shownText="Wリーチ";
  if(language==1&&s=="밍깡 >")shownText="Kan >";
  if(language==1&&s=="도라표시 >")shownText="Dora >";
  if(language==1&&s=="뒷표시 >")shownText="Ura >";
- if(language&&(ron||tsumo)&&textWidth(shownText)>w-10)shownText=localized(ron?"론":"쯔모");
+ if(language&&(ron||tsumo)&&textWidth(shownText)>w-8)shownText=localized(ron?"론":"쯔모");
  int len=textWidth(shownText);
  label(x+max(2,(w-len)/2),y+(ht-18)/2,shownText,on?0xffffff:(ron||tsumo?tone:s=="초기화"?warm:ink),1,w-4);
  return tx>=x&&tx<x+w&&ty>=y&&ty<y+ht;

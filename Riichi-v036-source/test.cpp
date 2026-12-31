@@ -156,5 +156,19 @@ int main(){
  for(int t:{29,28,27,22,21,20,19,18,9,0})put(t);
  assert(orderedRack(a)[10]==0&&orderedRack(a)[0]==9);
  top();undo();assert(a.tiles.back()==9&&orderedRack(a)[0]==9);
+
+ language=1;
+ assert(textWidth("iii")<textWidth("WWW"));
+ assert(textWidth(" Tsumo")<=69);
+ assert(textWidth("D. Riichi")<=76);
+ assert(textWidth("Double wind")<150);
+ assert(textWidth("Dora +99")<=88);
+ for(int c=32;c<=126;c++){
+  const auto& g=latin[c-32];
+  assert(g.advance>0&&g.w*g.h<=256&&g.top>=0&&g.top+g.h<=18);
+ }
+ language=0;assert(textWidth("iii")==24);
+ language=2;assert(textWidth("WWW")==24);
+ language=0;
 }
 
