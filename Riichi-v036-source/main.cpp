@@ -1,4 +1,5 @@
 #include "score.hpp"
+#include <array>
 #ifdef __3DS__
 #include <3ds.h>
 #else
@@ -196,6 +197,18 @@ void shoulder(bool ts){
  sound::result(shown,a,manual);
 }
 constexpr int ronColor=0xc1293e, tsumoColor=0x1856c9;
+// Display order must never affect the winning tile, undo or Y meld input.
+std::array<int,14> orderedRack(const Hand& hand){
+ std::array<int,14> display{};
+ const int n=int(hand.tiles.size());
+ copy(hand.tiles.begin(),hand.tiles.end(),display.begin());
+ const bool complete=n+3*int(hand.calls.size())==14;
+ sort(display.begin(),display.begin()+n-int(complete),[](int left,int right){
+  int l=norm(left),r=norm(right);
+  return l==r?left<right:l<r;
+ });
+ return display;
+}
 void top(){
  if(a.extra==3&&!a.calls.empty())a.extra=0;
  if(a.extra==2&&a.ts){a.ipp=false;if(none_of(a.calls.begin(),a.calls.end(),[](Group g){return g.k>=2;}))a.extra=0;}
@@ -231,6 +244,7 @@ void top(){
  tile(x+13,32,r<0?t:r);tile(x+38,32,rc>=2?r:t);
  }else for(int j=0;j<3;j++)tile(x+j*25,32,r>=34&&(k?j>=3-rc:t+j==norm(r))?r:t+(k?0:j));
  centered(x-2,68,79,modes[k+1],0xffffff);x+=81;}
+ const auto display=orderedRack(a);
  const int slots=14-3*int(a.calls.size());
  for(int i=0;i<slots;i++,x+=27){
   bool last=i==slots-1;
@@ -238,7 +252,7 @@ void top(){
    x+=10;
    rounded(x-3,28,32,42,6,0xf04425);
   }
-  if(i<int(a.tiles.size()))tile(x,30,a.tiles[i],true);
+  if(i<int(a.tiles.size()))tile(x,30,display[i],true);
   else if(last)rounded(x-1,30,28,38,5,0xffe4da);
   else{
    rounded(x,31,26,37,5,0x779aa9);

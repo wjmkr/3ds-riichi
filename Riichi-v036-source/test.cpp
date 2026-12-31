@@ -141,5 +141,20 @@ int main(){
   tap(0,35);tap(31,74);assert(a.tiles==vector<int>({0,0}));
  }
  language=0;
+
+ // v0.39: only sort the display, including before the winning slot fills.
+ a={};hist.clear();mode=panel=0;manual=settings=false;
+ for(int t:{33,35,27,36,34,4,13,22,31,32,9,18,0})put(t);
+ auto before=a.tiles;
+ auto rackView=orderedRack(a);
+ assert((rackView==std::array<int,14>{0,4,34,9,13,35,18,22,36,27,31,32,33,0}));
+ put(1);top();assert(orderedRack(a)[13]==1&&a.tiles.back()==1);
+ undo();assert(a.tiles==before);assert(orderedRack(a)==rackView);
+ a={};hist.clear();cursor=6;for(int t:{30,6,4,5})put(t);
+ cursor=5;top();smartY();assert(a.calls.size()==1&&a.calls[0].t==4);
+ assert(a.tiles==vector<int>{30});
+ for(int t:{29,28,27,22,21,20,19,18,9,0})put(t);
+ assert(orderedRack(a)[10]==0&&orderedRack(a)[0]==9);
+ top();undo();assert(a.tiles.back()==9&&orderedRack(a)[0]==9);
 }
 
