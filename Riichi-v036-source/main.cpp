@@ -102,11 +102,11 @@ void put(int t){
  }
  int counts[34]{},red[3]{};
  for(int i:b.tiles){counts[norm(i)]++;if(i>=34)red[i-34]++;}
- for(auto g:b.calls)if(g.red>=34)red[g.red-34]++;
+ for(auto g:b.calls)if(g.red>=34)red[(g.red-34)%3]+=1+(g.red-34)/3;
  for(auto [i,k,r]:b.calls)for(int j=0;j<3+(k>=2);j++)counts[i+(k?0:j)]++;
  for(int i:b.ind)counts[i]++;
  for(int i:b.ura)counts[i]++;
- if(*max_element(counts,counts+34)>4||*max_element(red,red+3)>1){msg="같은 패는 4장까지 / 적패는 1장";return;}
+ if(*max_element(counts,counts+34)>4||*max_element(red,red+3)>4){msg="같은 패는 4장까지";return;}
  if(b.calls.size()>a.calls.size())sound::call(b.calls.back().k);
  hist.push_back(a);a=b;if(!a.closed()){a.reach=0;a.ipp=false;}
 }
@@ -194,14 +194,15 @@ void top(){
  rect(0,28,400,42,rack);
  const int meldColors[]={0x006984,0x385497,0x604491,0x37465e};
  for(auto [t,k,r]:a.calls){
+ int rc=r>=34?1+(r-34)/3:0;if(rc)r=34+(r-34)%3;
  rounded(x-2,29,79,56,6,meldColors[k]);
  if(k==2){
   // Four 24px faces at 17px intervals fit the 75px meld slot.
-  for(int j=0;j<4;j++)tile(x+j*17,32,j==3&&r>=34?r:t);
+  for(int j=0;j<4;j++)tile(x+j*17,32,j>=4-rc?r:t);
  }else if(k==3){
  tile(x,32,37);tile(x+51,32,37);
- tile(x+13,32,r<0?t:r);tile(x+38,32,t);
- }else for(int j=0;j<3;j++)tile(x+j*25,32,r>=34&&(k?j==1:t+j==norm(r))?r:t+(k?0:j));
+ tile(x+13,32,r<0?t:r);tile(x+38,32,rc>=2?r:t);
+ }else for(int j=0;j<3;j++)tile(x+j*25,32,r>=34&&(k?j>=3-rc:t+j==norm(r))?r:t+(k?0:j));
  label(x+(k<2?30:23),68,modes[k+1],0xffffff);x+=81;}
  const int slots=14-3*int(a.calls.size());
  for(int i=0;i<slots;i++,x+=27){
@@ -304,8 +305,9 @@ void openPanel(int p){
 constexpr int pendingCount=3;
 void convertTail(int start,int kind,int count){
  Hand b=a;
- int red=-1;
- for(auto it=b.tiles.end()-count;it!=b.tiles.end();++it)if(*it>=34)red=*it;
+ int red=-1,redCount=0;
+ for(auto it=b.tiles.end()-count;it!=b.tiles.end();++it)if(*it>=34){red=*it;++redCount;}
+ if(redCount)red+=3*(redCount-1);
  b.tiles.resize(b.tiles.size()-count);
  if(kind>=2&&count==3){
   for(int t:b.tiles)if(norm(t)==start){msg="같은 패는 4장까지";return;}
@@ -453,7 +455,7 @@ void bottom(){
  int pos=i<27?i/9*10+i%9:i<34?30+i-27:10*(i-34)+9;
  int x=pos%10*32,y=35+pos/10*40;
  if(pos==cursor){rounded(x+1,y,30,40,8,0xb92313);rounded(x+2,y+1,28,38,7,0xff701d);}
- tile(x+4,y+2,i);
+ tile(x+3,y,i,true);
  if(tx>=x&&tx<x+32&&ty>=y&&ty<y+40){cursor=pos;put(i);}
  }
  if(button(224,155,96,40," 취소"))undo();
