@@ -11,8 +11,10 @@ jobs:
     container: devkitpro/devkitarm:latest
 
     steps:
-      - uses: actions/checkout@v4
-
+    - uses: actions/checkout@v4
+  with:
+    ref: main
+    fetch-depth: 0
       - name: Build Riichi
         working-directory: Riichi-v036-source
         run: make
