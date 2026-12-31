@@ -9,11 +9,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:latest
+
     steps:
       - name: Download source
         run: |
           apt-get update
-          apt-get install -y curl unzip
+          apt-get install -y curl unzip git build-essential
           curl -fL https://github.com/wjmkr/3ds-riichi/archive/refs/heads/main.zip -o source.zip
           unzip -q source.zip
           cp -a 3ds-riichi-main/. .
@@ -24,17 +25,9 @@ jobs:
 
       - name: Install makerom
         run: |
-          apt-get update
-          apt-get install -y git build-essential
           git clone --recursive https://github.com/3DSGuy/Project_CTR.git /tmp/Project_CTR
           make -C /tmp/Project_CTR/makerom
-          MAKEROM=$(find /tmp/Project_CTR -type f -name makerom -executable | head -n 1)
-          if [ -z "$MAKEROM" ]; then
-            echo "makerom executable not found"
-            find /tmp/Project_CTR -type f -executable
-            exit 1
-          fi
-          install -m 755 "$MAKEROM" /usr/local/bin/makerom
+          install -m 755 /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
 
       - name: Build CIA
         working-directory: Riichi-v036-source
@@ -45,12 +38,13 @@ jobs:
             -desc app:4 \
             -exefslogo \
             -rsf riichi.rsf
-
+          test -s Riichi-v036.cia
 
       - name: Upload files
         uses: actions/upload-artifact@v4
         with:
           name: Riichi-v036
+          if-no-files-found: error
           path: |
             Riichi-v036-source/Riichi-v036.cia
             Riichi-v036-source/Riichi.3dsx
