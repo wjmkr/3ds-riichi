@@ -131,5 +131,15 @@ int main(){
  language=1;assert(localized("패 입력")=="Tiles");
  language=2;assert(localized("패 입력")=="牌入力");
  language=0;
+
+ for(language=0;language<3;language++){
+  a={};panel=mode=0;manual=settings=false;tx=ty=-1;
+  a.reach=2;a.hon=a.sticks=a.addDora=99;
+  for(mode=0;mode<7;mode++)bottom();
+  mode=0;settings=true;bottom();settings=false;manual=true;bottom();top();manual=false;
+  for(int k=1;k<=4;k++)assert(textWidth(localized(modes[k]))<=79);
+  tap(0,35);tap(31,74);assert(a.tiles==vector<int>({0,0}));
+ }
+ language=0;
 }
 

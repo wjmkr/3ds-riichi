@@ -57,7 +57,7 @@ void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
    x+=18;continue;
   }
   int j=0;while(j<glyphCount&&key!=keys[j])j++;
-  int id=key=="판"?10:key=="부"?11:key[0]-'0';
+  int id=key=="판"?10:key=="부"?11:(l==1&&key[0]>='0'&&key[0]<='9'?key[0]-'0':-1);
   bool big=scale==2&&id>=0&&id<12;
   int size=big?2:1,step=scale/size;
   const U* mask=big?largeFont[id]:j<glyphCount?font[j]:nullptr;
@@ -73,16 +73,22 @@ void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
   x+=(l==1?8:14)*scale;
  }
 }
+// Measure the rendered translation, including the wider button icons.
+void centered(int x,int y,int w,const S& key,int color=ink){
+ const S text=localized(key);
+ int len=textWidth(text);
+ label(x+max(0,(w-len)/2),y,text,color,1,w);
+}
 #include "hand_art.h"
-void tile(int x,int y,int t,bool hand=false,bool palette=false){
- int w=palette?30:hand?26:24,h=hand?39:36;
+void tile(int x,int y,int t,bool hand=false){
+ int w=hand?26:24,h=hand?39:36;
  rounded(x,y+1,w,h-2,5,0x506e7b);
  rounded(x+1,y+2,w-2,h-4,4,t==37?0xffcf57:0xffffff);
  for(int v=2;v<h-2;v++)for(int u=1;u<w-1;u++){
  int dx=max(0,9-2*min(u,w-1-u)),dy=max(0,11-2*min(v,h-1-v));
  if(dx*dx+dy*dy>64)continue;
- int sw=hand?26:24,su=u*sw/w;
- auto p=(t>=31&&t<=33)?(hand?dragonHand[t-31][v*sw+su]:dragonArt[t-31][v*sw+su]):(hand?handArt[t][v*sw+su]:art[t][v*sw+su]);
+ 
+ auto p=(t>=31&&t<=33)?(hand?dragonHand[t-31][v*w+u]:dragonArt[t-31][v*w+u]):(hand?handArt[t][v*w+u]:art[t][v*w+u]);
  int col=p[0]*65536+p[1]*256+p[2];
  if(t!=37){int lift=min(33,max(0,min({int(p[0]),int(p[1]),int(p[2])})-160));
  col=(min(255,p[0]+lift)<<16)|(min(255,p[1]+lift)<<8)|min(255,p[2]+lift);}
@@ -144,7 +150,7 @@ void points(int x,int y,S text,bool big=false){
   }
   i++;x+=w+1;
  }
- if(big)label(x+3,y+16,"점",0xffffff);
+ if(big&&x+3+textWidth(localized("점"))<=175)label(x+3,y+16,"점",0xffffff);
 }
 int detailPage=0;
 void scoreCell(int x,int y,int w,int height,S s,int color,int fill,int scale=1){
@@ -153,6 +159,17 @@ void scoreCell(int x,int y,int w,int height,S s,int color,int fill,int scale=1){
  int radius=min(11,height/4);
  rounded(x,y,w,height,radius,color);
  rounded(x+1,y+1,w-2,height-2,radius-1,fill);
+ if(language&&scale==2){
+  // Keep English and Japanese units at native resolution beside large numerals.
+  auto n=s.find_first_not_of("0123456789");
+  if(n!=S::npos){
+   S unit=localized(s.substr(n));
+   int digits=int(n)*16, left=x+(w-digits-6-textWidth(unit))/2;
+   label(left,y+(height-36)/2,s.substr(0,n),color,2);
+   label(left+digits+6,y+(height-18)/2+3,unit,color);
+   return;
+  }
+ }
  if(len*scale>w-4)scale=1;
  label(x+max(2,(w-len*scale)/2),y+(height-18*scale)/2,s,color,scale,w-4);
 }
@@ -195,9 +212,9 @@ void top(){
  rounded(8,6,4,16,2,amberLed);
 #endif
  label(18,5,manual?"수동 계산":ready?"판정 결과":"패 입력",0xffffff);
- label(language?164:184,5,language==1?localized(winds[a.wind])+" / "+localized(winds[a.seat]):winds[a.wind]+"장  "+winds[a.seat]+"가",0xffffff);
+ centered(159,5,105,language==1?localized(winds[a.wind])+" / "+localized(winds[a.seat]):winds[a.wind]+"장  "+winds[a.seat]+"가",0xffffff);
  rounded(266,3,58,22,10,ready?(a.ts?tsumoColor:ronColor):box);
- label(language?270:ready&&!a.ts?288:281,5,ready?(a.ts?"쯔모":"론"):"대기",ready?0xffffff:ink);
+ centered(266,5,58,ready?(a.ts?"쯔모":"론"):"대기",ready?0xffffff:ink);
  label(333,5,language==1?"H "+num(a.hon):num(a.hon)+"본장",0xffffff);
  int x=5;
  if(!manual){
@@ -213,7 +230,7 @@ void top(){
  tile(x,32,37);tile(x+51,32,37);
  tile(x+13,32,r<0?t:r);tile(x+38,32,rc>=2?r:t);
  }else for(int j=0;j<3;j++)tile(x+j*25,32,r>=34&&(k?j>=3-rc:t+j==norm(r))?r:t+(k?0:j));
- label(x+(k<2?30:23),68,modes[k+1],0xffffff);x+=81;}
+ centered(x-2,68,79,modes[k+1],0xffffff);x+=81;}
  const int slots=14-3*int(a.calls.size());
  for(int i=0;i<slots;i++,x+=27){
   bool last=i==slots-1;
@@ -233,7 +250,7 @@ void top(){
  Score r=shown;
  if(!ready&&(manual||count==14)){
   rounded(8,135,384,68,10,box);
-  label(53,159," 론 또는  쯔모를 눌러 계산하세요",accent);
+  centered(8,159,384," 론 또는  쯔모를 눌러 계산하세요",accent);
  }
  if(!manual&&count<14)r.names=num(count)+" / 14"+(hints?"   마지막 손패가 화료패":"");
  if(!manual&&!r.total)label(10,91,r.names);
@@ -241,7 +258,7 @@ void top(){
  for(auto &item:r.items)if(language||item.first.size()>15||r.multiple)cap=4;
  int pages=(r.items.size()+cap-1)/cap;
  if(pages<=1)detailPage=0;
- else {detailPage%=pages;label(125,5,num(detailPage+1)+"/"+num(pages),amberLed);}
+ else {detailPage%=pages;label(126,5,num(detailPage+1)+"/"+num(pages),amberLed);}
  int n=min(cap,int(r.items.size())-cap*detailPage);
  int cols=n==1?1:n<=4?2:3,cell=384/cols;
  int start=a.calls.empty()?74:86;
@@ -251,6 +268,7 @@ void top(){
   bool dbl=r.multiple&&value==2;
   int tagWidth=dbl?62:44;
   S tag=r.multiple?(dbl?"2배역만":"역만"):num(value)+"판";
+  
   if(language==1){tag=r.multiple?(dbl?"2x":"YK"):num(value)+"h";tagWidth=36;}
 
   rounded(left,y,cell-5,22,6,r.multiple?0xffe9ba:0xe1efeb);
@@ -277,7 +295,7 @@ void top(){
  }
  rect(0,207,400,33,0xe1ecf1);
  if(msg.size())label(8,211,msg,warm);
- else if(pages>1)label(10,211,language==0?"SELECT+R  다음 역 목록":"SELECT+R: next page",accent);
+ else if(pages>1)label(10,211,"SELECT+R  다음 역 목록",accent);
  else if(panel)label(10,211," 이동      선택      닫기",accent);
  else if(manual||settings){
   label(10,211,"  돌아가기");
@@ -291,7 +309,7 @@ void top(){
  else if(a.ind.empty()&&a.ura.empty())label(8,213," 이동    입력    후로    상황역    취소",accent);
  else{
  label(8,213,"표시");x=42;for(int i:a.ind){tile(x,204,i);x+=25;}
- label(180,213,"뒷");x=200;for(int i:a.ura){tile(x,204,i);x+=25;}
+ centered(169,213,30,"뒷");x=200;for(int i:a.ura){tile(x,204,i);x+=25;}
  label(334,213," 취소");
  }
 }
@@ -305,8 +323,13 @@ bool button(int x,int y,int w,int ht,S s,bool on=false,bool selected=false){
  int pale=ron?0xffdce1:tsumo?0xd6e6ff:s=="초기화"?0xffdad2:box;
  rounded(x+pad,y+pad,w-2*pad,ht-2*pad,r-pad+2,on?tone:pale);
  S shownText=localized(s);
- if(language==1){if(s==" 론")shownText="Ron";else if(s==" 쯔모")shownText="Tsumo";else if(s=="더블리치")shownText="D.Riichi";}
- int len=0;for(U c:shownText)len+=c<128?8:(c==0xee?18:c>=192?14:0);
+ if(language==1&&s=="더블리치"&&w<=106)shownText="D.Riichi";
+ if(language==2&&s=="더블리치"&&w<=84)shownText="Wリーチ";
+ if(language==1&&s=="밍깡 >")shownText="Kan >";
+ if(language==1&&s=="도라표시 >")shownText="Dora >";
+ if(language==1&&s=="뒷표시 >")shownText="Ura >";
+ if(language&&(ron||tsumo)&&textWidth(shownText)>w-10)shownText=localized(ron?"론":"쯔모");
+ int len=textWidth(shownText);
  label(x+max(2,(w-len)/2),y+(ht-18)/2,shownText,on?0xffffff:(ron||tsumo?tone:s=="초기화"?warm:ink),1,w-4);
  return tx>=x&&tx<x+w&&ty>=y&&ty<y+ht;
 }
@@ -408,7 +431,7 @@ void popup(){
  label(8,6,meld?"  후로      입력     취소":"  상황역     전환     닫기",accent);
  S opts[]={"리치","더블리치","일발","천화","지화","해저모월","하저로어","영상개화","창깡","상황역 해제",a.ts?"쯔모":"론","완료"};
  bool active[]={a.reach==1,a.reach==2,a.ipp,a.extra==3&&!a.seat,a.extra==3&&a.seat!=0,a.extra==1&&a.ts,a.extra==1&&!a.ts,a.extra==2&&a.ts,a.extra==2&&!a.ts,false,false,false};
- if(meld){tile(146,40,tileId(cursor));label(50,204,"치는 가장 낮은 숫자를 선택");}
+ if(meld){tile(146,40,tileId(cursor));centered(0,204,320,"치는 가장 낮은 숫자를 선택");}
  for(int i=0;i<(meld?4:12);i++){
   int x=i%2*160,y=(meld?88:29)+i/2*(meld?52:35),ht=meld?52:35;
   bool tap=button(x,y,160,ht,meld?modes[i+1]:opts[i],!meld&&active[i],i==choice);
@@ -420,16 +443,17 @@ void conditions(){
  rect(0,34,320,206,paper);
  auto tab=[&](int x,int y,int w,int ht,S s,int fill){
   rounded(x+1,y+1,w-2,ht-2,8,fill);
-  int len=0;for(U c:localized(s))len+=c<128?8:(c==0xee?18:c>=192?14:0);
+  if(language==1&&s=="더블리치")s="D. Riichi";
+  int len=textWidth(localized(s));
   label(x+max(2,(w-len)/2),y+(ht-18)/2,s,fill==white||fill==amber?navy:0xffffff,1,w-4);
   return tx>=x&&tx<x+w&&ty>=y&&ty<y+ht;
  };
- label(37,34,"연풍패 머리",navy);label(212,34,"절상만관",navy);
+ centered(0,34,160,"연풍패 머리",navy);centered(160,34,160,"절상만관",navy);
  for(int i=0;i<2;i++){
   if(tab(i*80,52,80,27,i?"4부":"2부",a.doubleFu==bool(i)?amber:white))a.doubleFu=i;
   if(tab(160+i*80,52,80,27,i?"없음":"적용",a.kiri==!i?amber:white))a.kiri=!i;
  }
- label(66,79,"장풍",navy);label(226,79,"자풍",navy);
+ centered(0,79,160,"장풍",navy);centered(160,79,160,"자풍",navy);
  for(int i=0;i<4;i++){
   if(tab(i*40,97,40,27,winds[i],a.wind==i?blue:white))a.wind=i;
   if(tab(160+i*40,97,40,27,winds[i],a.seat==i?blue:white)){
@@ -446,7 +470,7 @@ void conditions(){
  auto counter=[&](int x,int y,S name,int &v){
   if(tab(x,y,36,29,"-",white))v=max(0,v-1);
   if(tab(x+124,y,36,29,"+",white))v=min(99,v+1);
-  label(x+42,y+5,name+" "+num(v),navy);
+  centered(x+36,y+5,88,(language==1&&name=="추가도라"?S("Dora +"):localized(name)+" ")+num(v),navy);
  };
  counter(0,153,"추가도라",a.addDora);
  if(tab(160,153,160,29," 상황역 "+num(int(a.ipp)+(a.extra!=0)),a.extra||a.ipp?blue:white))openPanel(2);
@@ -468,7 +492,7 @@ void bottom(){
  int pos=i<27?i/9*10+i%9:i<34?30+i-27:10*(i-34)+9;
  int x=pos%10*32,y=35+pos/10*40;
  if(pos==cursor){rounded(x+1,y,30,40,8,0xb92313);rounded(x+2,y+1,28,38,7,0xff701d);}
- tile(x+1,y,i,true,true);
+ tile(x+3,y,i,true);
  if(tx>=x&&tx<x+32&&ty>=y&&ty<y+40){cursor=pos;put(i);}
  }
  if(button(224,155,96,40," 취소"))undo();
@@ -485,7 +509,7 @@ void bottom(){
  if(button(260,36,60,39," 쯔모",current()&&a.ts))shoulder(true);
  auto step=[](int y,S s,int&v,int lo,int hi){
  if(button(0,y,75,40,"-"))v=max(lo,v-1);
- if(y>=158)scoreCell(79,y+2,162,36,s,accent,0xffffff);else label(110,y+11,s,accent);
+ if(y>=158)scoreCell(79,y+2,162,36,s,accent,0xffffff);else centered(75,y+11,170,s,accent);
  if(button(245,y,75,40,"+"))v=min(hi,v+1);
  };
  step(76,"본장   "+num(a.hon),a.hon,0,99);
