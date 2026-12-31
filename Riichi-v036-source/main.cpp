@@ -489,12 +489,9 @@ Row controlGrid(){
  outer=min(outer,160-inner);
  return Row({outer,160-outer,160-outer,outer},320,0,0);
 }
-Row panelGrid(bool meld){
- if(meld)return Row({160,160});
- int left=widest({"리치","일발","지화","하저로어","창깡","쯔모","론"});
- int right=widest({"더블리치","천화","해저모월","영상개화","상황역 해제","완료"});
- return Row({left,right},320,64,24);
-}
+Row panelGrid(){return Row({160,160});}
+// Centre three equal 106px cells on the 320px lower screen.
+Row reachGrid(){return Row({106,106,106},318);}
 void popup(){
  if(panel==3){
   label(16,12,"  같은 패 묶기     결정     취소",accent);
@@ -513,7 +510,7 @@ void popup(){
  S opts[]={"리치","더블리치","일발","천화","지화","해저모월","하저로어","영상개화","창깡","상황역 해제",a.ts?"쯔모":"론","완료"};
  bool active[]={a.reach==1,a.reach==2,a.ipp,a.extra==3&&!a.seat,a.extra==3&&a.seat!=0,a.extra==1&&a.ts,a.extra==1&&!a.ts,a.extra==2&&a.ts,a.extra==2&&!a.ts,false,false,false};
  if(meld){tile(146,40,tileId(cursor));centered(0,204,320,"치는 가장 낮은 숫자를 선택");}
- const Row row=panelGrid(meld);
+ const Row row=panelGrid();
  for(int i=0;i<(meld?4:12);i++){
   int y=(meld?88:29)+i/2*(meld?52:35),ht=meld?52:35;
   bool tap=button(row.x(i%2),y,row.w(i%2),ht,meld?modes[i+1]:opts[i],!meld&&active[i],i==choice);
@@ -544,9 +541,9 @@ void conditions(){
    a.seat=i;
   }
  }
- Row reachRow({widest({"없음"}),widest({"리치"}),widest({"더블리치"})},320,40,18);
+ const Row reachRow=reachGrid();
  for(int i=0;i<3;i++){
-  if(tab(reachRow.x(i),124,reachRow.w(i),29,i==0?"없음":i==1?"리치":"더블리치",a.reach==i?amber:white)){
+  if(tab(1+reachRow.x(i),124,reachRow.w(i),29,i==0?"없음":i==1?"리치":"더블리치",a.reach==i?amber:white)){
    if(i&&!a.closed()){msg="후로 후 리치 불가";return;}
    msg="";a.reach=i;if(!i)a.ipp=false;else if(a.extra==3)a.extra=0;
   }

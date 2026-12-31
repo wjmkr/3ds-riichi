@@ -177,7 +177,10 @@ int main(){
   assert(tabs.x(0)==0&&tabs.x(4)==320);
   assert(tabs.x(2)==160&&tabs.w(0)==tabs.w(3)&&tabs.w(1)==tabs.w(2));
   assert(tabs.w(2)>=widest({" 쯔모"})+8);
-  Row grid=panelGrid(false);
+  Row grid=panelGrid();
+  assert(grid.x(1)==160&&grid.w(0)==grid.w(1));
+  panel=2;tap(159,45);assert(a.reach==1);
+  tap(160,45);assert(a.reach==2);
   for(int i=0;i<6;i++){
    a={};panel=2;choice=0;
    tap(grid.x(1)-1,45+35*i);
@@ -188,10 +191,12 @@ int main(){
   panel=0;a={};manual=settings=false;
   for(int i=0;i<4;i++)assert(tabs.w(i)>=40);
   tap(tabs.x(1),15);assert(settings&&!manual);
-  Row choices({widest({"없음"}),widest({"리치"}),widest({"더블리치"})},320,40,18);
-  assert(choices.w(2)>choices.w(1));
-  tap(choices.x(2)-1,135);assert(a.reach==1);
-  tap(choices.x(2),135);assert(a.reach==2);
+  Row choices=reachGrid();
+  for(int i=0;i<3;i++)assert(choices.w(i)==106);
+  assert(widest({"없음","리치","더블리치"})<=98);
+  for(int x:{1,106,107,212,213,318}){
+   tap(x,135);assert(a.reach==(x-1)/106);
+  }
   tap(tabs.x(2),15);assert(manual&&!settings);
   tap(tabs.x(1)-1,15);assert(!manual&&!settings);
   a.tiles={0,1,2,9,10,11,18,19,20,22,22,5,6,7};
