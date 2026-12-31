@@ -170,5 +170,22 @@ int main(){
  language=0;assert(textWidth("iii")==24);
  language=2;assert(textWidth("WWW")==24);
  language=0;
+
+ for(language=0;language<3;language++){
+  a={};manual=settings=false;mode=panel=0;hist.clear();
+  Row tabs({widest({"패 입력"}),widest({"조건"}),widest({"수동"}),widest({"초기화"})},320,40,20);
+  assert(tabs.x(0)==0&&tabs.x(4)==320);
+  for(int i=0;i<4;i++)assert(tabs.w(i)>=40);
+  tap(tabs.x(1),15);assert(settings&&!manual);
+  Row choices({widest({"없음"}),widest({"리치"}),widest({"더블리치"})},320,40,18);
+  assert(choices.w(2)>choices.w(1));
+  tap(choices.x(2)-1,135);assert(a.reach==1);
+  tap(choices.x(2),135);assert(a.reach==2);
+  tap(tabs.x(2),15);assert(manual&&!settings);
+  tap(tabs.x(1)-1,15);assert(!manual&&!settings);
+  a.tiles={0,1,2,9,10,11,18,19,20,22,22,5,6,7};
+  shoulder(true);top();detailPage++;top();assert(shown.total>0);
+ }
+ language=0;
 }
 
