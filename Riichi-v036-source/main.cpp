@@ -481,6 +481,10 @@ void bottom(){
 #ifdef __3DS__
 int main(){
  gfxInitDefault();
+ FILE* dspFile=fopen("sdmc:/3ds/dspfirm.cdc","rb");
+ long dspSize=-1;
+ if(dspFile){if(fseek(dspFile,0,SEEK_END)==0)dspSize=ftell(dspFile);fclose(dspFile);}
+ Handle dspHandle=0; Result dspService=srvGetServiceHandle(&dspHandle,"dsp::DSP"); if(R_SUCCEEDED(dspService))svcCloseHandle(dspHandle); 
  sound::init();
  while(aptMainLoop()){
  hidScanInput();auto k=hidKeysDown();
@@ -503,7 +507,8 @@ int main(){
  sound::tick();
  char audioDebug[96];
  snprintf(audioDebug,sizeof(audioDebug),"DSP %08lX S%d W%d N%d",(unsigned long)(u32)sound::initStatus,sound::stage,(int)sound::wave.status,sound::played);
- rect(0,222,400,18,0x142c34);label(8,222,audioDebug,0xffffff);
+ rect(0,204,400,36,0x142c34);label(8,204,audioDebug,0xffffff);
+ snprintf(audioDebug,sizeof(audioDebug),"FW %ld SRV %08lX",dspSize,(unsigned long)(u32)dspService);label(8,222,audioDebug,0xffffff);
  gfxFlushBuffers();gfxSwapBuffers();gspWaitForVBlank();
  }
  sound::close();
