@@ -173,8 +173,19 @@ int main(){
 
  for(language=0;language<3;language++){
   a={};manual=settings=false;mode=panel=0;hist.clear();
-  Row tabs({widest({"패 입력"}),widest({"조건"}),widest({"수동"}),widest({"초기화"})},320,40,20);
+  Row tabs=controlGrid();
   assert(tabs.x(0)==0&&tabs.x(4)==320);
+  assert(tabs.x(2)==160&&tabs.w(0)==tabs.w(3)&&tabs.w(1)==tabs.w(2));
+  assert(tabs.w(2)>=widest({" 쯔모"})+8);
+  Row grid=panelGrid(false);
+  for(int i=0;i<6;i++){
+   a={};panel=2;choice=0;
+   tap(grid.x(1)-1,45+35*i);
+   assert(panel==2);
+   panel=2;tap(grid.x(1),45+35*i);
+   if(i==5)assert(panel==0);
+  }
+  panel=0;a={};manual=settings=false;
   for(int i=0;i<4;i++)assert(tabs.w(i)>=40);
   tap(tabs.x(1),15);assert(settings&&!manual);
   Row choices({widest({"없음"}),widest({"리치"}),widest({"더블리치"})},320,40,18);
