@@ -1,4 +1,4 @@
-name: Build Riichi v0.36 CIA
+name: Build Riichi v0.37 CIA
 
 on:
   workflow_dispatch:
@@ -32,19 +32,20 @@ jobs:
       - name: Build CIA
         working-directory: Riichi-v036-source
         run: |
-          makerom -f cia -o Riichi-v036.cia \
+          makerom -f cia -o Riichi-v037.cia \
             -elf Riichi.elf \
             -target t \
             -desc app:4 \
             -exefslogo \
             -rsf riichi.rsf
-          test -s Riichi-v036.cia
+          test -s Riichi-v037.cia
+          cp Riichi.3dsx Riichi-v037.3dsx
 
       - name: Upload files
         uses: actions/upload-artifact@v4
         with:
-          name: Riichi-v036
+          name: Riichi-v037
           if-no-files-found: error
           path: |
-            Riichi-v036-source/Riichi-v036.cia
-            Riichi-v036-source/Riichi.3dsx
+            Riichi-v036-source/Riichi-v037.cia
+            Riichi-v036-source/Riichi-v037.3dsx
