@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="128"
+   height="128"
+   viewBox="0 0 5.1639609 5.1621971"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath569">
+      <path
+         d="M 0,0 H 651.969 V 510.235 H 0 Z"
+         transform="translate(-186.63998,-415.26491)"
+         id="path569" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath571">
+      <path
+         d="M 0,0 H 651.969 V 510.235 H 0 Z"
+         transform="translate(-179.67833,-407.94861)"
+         id="path571" />
+    </clipPath>
+  </defs>
+  <g
+     id="layer1"
+     transform="translate(-107.15625,-121.17916)">
+    <path
+       id="path568"
+       d="m 0,0 c 0,3.845 -3.117,6.957 -6.962,6.957 -3.84,0 -6.957,-3.112 -6.957,-6.957 0,-3.839 3.117,-6.957 6.957,-6.957 C -3.117,-6.957 0,-3.839 0,0"
+       style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(0.35277776,0,0,-0.35277776,112.19343,123.76034)"
+       clip-path="url(#clipPath569)" />
+    <path
+       id="path570"
+       d="m 0,0 c -4.035,0 -7.317,3.282 -7.317,7.316 0,4.035 3.282,7.317 7.317,7.317 4.037,0 7.321,-3.282 7.321,-7.317 C 7.321,3.282 4.037,0 0,0 m 0,13.915 c -3.638,0 -6.599,-2.961 -6.599,-6.599 0,-3.637 2.961,-6.598 6.599,-6.598 3.641,0 6.602,2.961 6.602,6.598 0,3.638 -2.961,6.599 -6.602,6.599"
+       style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(0.35277776,0,0,-0.35277776,109.73752,126.34136)"
+       clip-path="url(#clipPath571)" />
+    <path
+       id="path572"
+       d="m 108.84682,124.93318 h -0.40957 l 1.14441,-2.63948 h 0.33513 l 1.13348,2.63948 h -0.41698 l -0.26882,-0.64841 h -1.25236 z m 0.39546,-0.97261 h 0.98743 l -0.49142,-1.2379 z"
+       style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.352778" />
+  </g>
+</svg>

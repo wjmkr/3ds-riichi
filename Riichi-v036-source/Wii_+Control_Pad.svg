@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="128"
+   height="128"
+   viewBox="0 0 3.5253861 3.5168262"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <g
+     id="layer1"
+     transform="translate(-110.59583,-132.55625)">
+    <path
+       id="path2842"
+       d="m 113.91396,133.74563 h -0.91087 c -0.0455,0 -0.0833,-0.0381 -0.0833,-0.0836 v -0.89747 c 0,-0.0924 -0.0762,-0.16792 -0.16933,-0.16792 h -0.7934 c -0.0931,0 -0.16863,0.0755 -0.16863,0.16792 v 0.89747 c 0,0.0455 -0.037,0.0836 -0.084,0.0836 h -0.89993 c -0.0931,0 -0.16828,0.0759 -0.16828,0.16792 v 0.79446 c 0,0.0938 0.0751,0.16792 0.16828,0.16792 h 0.89993 c 0.0469,0 0.084,0.0378 0.084,0.0843 v 0.90523 c 0,0.0921 0.0755,0.16722 0.16863,0.16722 h 0.7934 c 0.0931,0 0.16933,-0.0751 0.16933,-0.16722 v -0.90523 c 0,-0.0466 0.0378,-0.0843 0.0833,-0.0843 h 0.91087 c 0.0931,0 0.16686,-0.0741 0.16686,-0.16792 v -0.79446 c 0,-0.0921 -0.0737,-0.16792 -0.16686,-0.16792 z"
+       style="fill:#ffffff;stroke:#000000;stroke-width:0.0807861;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path
+       id="path2845"
+       d="m 113.11494,134.27412 -0.0448,0.0452 0.0448,0.0444 h 0.60325 l 0.0441,-0.0444 -0.0441,-0.0452 z"
+       style="fill:#808284;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.352778" />
+    <path
+       id="path2846"
+       d="m 112.41044,135.06858 -0.043,-0.0452 -0.0459,0.0452 v 0.60254 l 0.0459,0.0441 0.043,-0.0441 z"
+       style="fill:#808284;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.352778" />
+    <path
+       id="path2847"
+       d="m 111.61881,134.36373 0.043,-0.0444 -0.043,-0.0452 h -0.60396 l -0.0455,0.0452 0.0455,0.0444 z"
+       style="fill:#808284;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.352778" />
+    <path
+       id="path2848"
+       d="m 112.32154,133.57068 0.0459,0.0444 0.043,-0.0444 v -0.6036 l -0.043,-0.0438 -0.0459,0.0438 z"
+       style="fill:#808284;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.352778" />
+  </g>
+</svg>

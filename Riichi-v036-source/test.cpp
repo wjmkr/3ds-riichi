@@ -1,0 +1,121 @@
+#include "main.cpp"
+#include <cassert>
+U screen[400*240*3];
+int main(){
+ assert(pay(3,40,false,false).total==5200);
+ assert(pay(4,30,true,false).total==11600);
+ assert(pay(3,30,false,true,1,1).total==5300);
+ assert(pay(5,30,true,true).total==12000);
+ a.tiles={0,8,9,17,18,26,27,28,29,30,31,32,33,33};
+ assert(a.solve().total==64000);
+ a.tiles={0,0,2,2,9,9,12,12,22,22,27,27,31,31};
+ assert(a.solve().total==1600);
+ a.tiles={0,1,2,12,13,14,21,22,23,27,27,5,6,7};
+ a.ind={0};assert(a.solve().total==0);
+ a.tiles[9]=a.tiles[10]=29;a.ind.clear();
+ assert(a.solve().total==1000);
+ a.ts=true;assert(a.solve().total==1500);
+ a.reach=1;assert(a.solve().total==2700);
+ buf=screen;
+ FILE *fp=fopen("/tmp/frame","wb");
+ top();fwrite(buf,1,400*240*3,fp);
+ bottom();fwrite(buf,1,320*240*3,fp);fclose(fp);
+ a={};a.calls={{31,1}};a.tiles={0,1,2,12,13,14,21,22,23,29,29};
+ assert(a.solve().total==1000);
+ a={};cursor=0;
+ movePad(-1,0,true);assert(a.tiles.back()==34);undo();
+ movePad(0,-1,false);assert(cursor==36);
+ movePad(0,1,false);assert(cursor==6);
+ for(int i=0;i<4;i++){
+  a={};openPanel(1);movePad(i%2,0,false);movePad(0,i/2,true);
+  assert(!panel&&a.calls[0].k==i&&a.calls[0].t==6);
+ }
+ a={};a.tiles={0,1,2,12,13,14,21,22,23,29,29,5,6,7};
+ openPanel(2);selectItem(3);assert(a.solve().total==48000);
+ selectItem(4);assert(a.solve().total==32000);
+ selectItem(1);selectItem(2);assert(a.solve().han==5);
+ selectItem(6);assert(!a.ts&&a.solve().names.find("하저로어")!=string::npos);
+ selectItem(9);assert(a.solve().han==1);
+ fp=fopen("/tmp/pads","wb");
+ for(int p:{0,1,2}){panel=p;bottom();fwrite(buf,1,320*240*3,fp);}fclose(fp);
+ panel=mode=0; a={};cursor=6;
+ for(int i:{1,4,5,6})put(i);
+ smartY();assert(!panel&&a.calls.size()==1&&a.calls[0].t==4&&a.tiles.size()==1);
+ undo();assert(a.tiles.size()==4&&a.calls.empty());
+ a={};for(int i:{34,5,6})put(i);
+ smartY();assert(a.calls[0].red==34);put(34);assert(a.tiles.empty());
+ a={};cursor=4;for(int i=0;i<3;i++)put(4);
+ smartY();assert(panel==3);
+ fp=fopen("/tmp/triple","wb");bottom();fwrite(buf,1,320*240*3,fp);fclose(fp);
+ for(int k=1;k<=3;k++){
+  if(!panel)smartY();
+  selectItem(k-1);assert(a.calls.size()==1&&a.calls[0].k==k&&a.tiles.empty());undo();
+ }
+ put(4);smartY();assert(!panel&&a.calls.size()==1&&a.closed());assert(a.calls[0].k==3&&a.tiles.empty());
+ undo();assert(a.tiles.size()==4&&a.calls.empty());
+ a={};a.tiles={7,8,9};cursor=10;smartY();assert(panel==1&&a.calls.empty());
+ assert(pay(4,30,false,false,0,0,0,true).total==8000);
+ assert(pay(3,60,true,false,0,0,0,true).total==12000);
+ a={};a.seat=0;a.reach=1;a.tiles={0,0,0,1,2,3,9,10,11,27,27,21,22,23};
+ assert(a.solve().fu==40);a.doubleFu=true;assert(a.solve().fu==50);
+ a.addDora=2;assert(a.solve().han==3);
+ panel=0;settings=true;
+ auto tap=[](int x,int y){tx=x;ty=y;bottom();tx=ty=-1;};
+ tap(22,62);assert(!a.doubleFu);tap(200,62);assert(a.kiri);
+ tap(295,108);assert(a.seat==3);tap(260,140);assert(a.reach==2);
+ tap(300,228);assert(!hints&&a.tiles.size()==14);
+ a.ts=false;a.extra=1;shoulder(false);assert(!a.ts&&a.extra==1);
+ shoulder(true);assert(a.ts&&!a.extra);
+ a.extra=3;shoulder(true);assert(a.ts&&a.extra==3);
+ shoulder(false);assert(!a.ts&&!a.extra);
+ tap(30,15);tap(195,214);assert(a.ts);tap(123,214);assert(!a.ts);
+ assert(pay(4,30,false,false,0,0,0,true).limit=="만관");
+ assert(pay(6,30,false,false).limit=="하네만");
+ assert(pay(8,30,false,false).limit=="배만");
+ assert(pay(11,30,false,false).limit=="삼배만");
+ assert(pay(13,30,false,false).limit=="헤아림 역만");
+ assert(pay(26,0,false,false,0,0,2).limit=="2배역만");
+ sound::cancel();manual=settings=false;panel=mode=0;
+ a={};a.tiles={4,5,6};cursor=6;smartY();
+ assert(sound::queue==vector<sound::Cue>{sound::Chi});
+ for(int k=1;k<=3;k++){
+  sound::cancel();a={};mode=k+1;put(27);
+  assert(sound::queue.size()==1&&sound::queue.front()==(k==1?sound::Pon:sound::Kan));
+  put(27);assert(sound::queue.size()==1);
+ }
+ sound::cancel();a={};mode=0;
+ a.tiles={0,1,2,9,10,11,18,19,20,22,22,5,6};
+ top();assert(sound::queue.empty());put(7);top();top();assert(!current()&&!shown.total&&sound::queue.empty());shoulder(false);top();assert(shown.total>0);
+ assert(sound::queue.front()==sound::Ron&&sound::queue.size()==3);
+ sound::queue.clear();a.hon++;top();assert(!current()&&!shown.total&&sound::queue.empty());
+ shoulder(true);top();top();assert(sound::queue.front()==sound::Tsumo&&sound::queue.size()==4);
+ sound::cancel();manual=true;top();assert(sound::queue.empty());
+
+ sound::cancel();manual=false;a={};a.reach=1;top();top();
+ assert(sound::queue==vector<int>{sound::Reach});
+ a.reach=2;top();assert(sound::queue==vector<int>{sound::DoubleReach});
+ a.tiles={0,1,2,9,10,11,18,19,20,22,22,5,6,7};a.ts=true;shoulder(true);top();
+ assert(sound::queue.front()==sound::Tsumo&&sound::queue[1]==sound::lookup("멘젠쯔모")&&sound::queue[2]==sound::lookup("핑후")&&sound::queue[3]==sound::DoubleReach&&sound::queue[4]==sound::lookup("삼색동순"));
+ assert(sound::queue.back()==sound::lookup("하네만"));
+ a={};a.ts=true;a.tiles={31,31,31,32,32,32,33,33,33,27,27,27,28,28};
+ sound::cancel();shoulder(true);top();top();assert(sound::queue.size()==5&&sound::queue.back()==sound::lookup("더블역만"));
+
+ manual=true;top();assert(!shown.total);tap(232,50);top();assert(shown.total>0&&sound::queue.empty());
+ tap(285,175);top();assert(!shown.total);
+ manual=false;top();assert(!shown.total);tap(200,218);top();assert(shown.total==128000);
+ auto checkDouble=[](Hand b,int mult,int clips){
+  sound::cancel();auto r=b.solve();assert(r.multiple==mult);
+  sound::result(r,b,false);
+  assert(count(sound::queue.begin(),sound::queue.end(),sound::lookup("더블역만"))==clips);
+  if(!clips)assert(sound::queue.back()==sound::lookup("역만"));
+ };
+ a={};a.tiles={0,0,0,1,2,3,4,5,6,7,8,8,8,4};checkDouble(a,2,1);
+ swap(a.tiles[3],a.tiles.back());checkDouble(a,1,0);
+ a.tiles={0,8,9,17,18,26,27,28,29,30,31,32,33,33};checkDouble(a,2,1);
+ swap(a.tiles[0],a.tiles.back());checkDouble(a,1,0);
+ a.tiles={0,0,0,10,10,10,20,20,20,32,32,32,6,6};checkDouble(a,2,1);
+ swap(a.tiles[0],a.tiles.back());a.ts=true;checkDouble(a,1,0);
+ a={};a.calls={{27,1}};a.tiles={28,28,28,29,29,29,30,30,30,4,4};checkDouble(a,2,1);
+ a.calls={{31,1}};a.tiles={32,32,32,33,33,33,27,27,27,28,28};checkDouble(a,2,0);
+ a={};a.tiles={27,27,27,28,28,28,29,29,29,30,30,30,31,31};checkDouble(a,5,2);
+}
