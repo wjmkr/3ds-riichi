@@ -485,6 +485,11 @@ int main(){
  while(aptMainLoop()){
  hidScanInput();auto k=hidKeysDown();
  if(k&KEY_START)break;
+ if(k&KEY_SELECT) sound::effect(1);
+ else if(k&KEY_B) sound::effect(2);
+ else if(k&(KEY_L|KEY_R)) sound::effect(5);
+ else if(k&(KEY_A|KEY_TOUCH)) sound::effect(4);
+ else if(k&(KEY_DUP|KEY_DDOWN|KEY_DLEFT|KEY_DRIGHT)) sound::effect(3);
  if(k&KEY_SELECT)detailPage++;
  if(k&KEY_L)shoulder(false);else if(k&KEY_R)shoulder(true);
  if(k&KEY_X)openPanel(2);
@@ -496,6 +501,9 @@ int main(){
  buf=gfxGetFramebuffer(GFX_BOTTOM,GFX_LEFT,NULL,NULL);bottom();
  buf=gfxGetFramebuffer(GFX_TOP,GFX_LEFT,NULL,NULL);top();
  sound::tick();
+ char audioDebug[96];
+ snprintf(audioDebug,sizeof(audioDebug),"DSP %08lX S%d W%d N%d",(unsigned long)(u32)sound::initStatus,sound::stage,(int)sound::wave.status,sound::played);
+ rect(0,222,400,18,0x142c34);label(8,222,audioDebug,0xffffff);
  gfxFlushBuffers();gfxSwapBuffers();gspWaitForVBlank();
  }
  sound::close();
