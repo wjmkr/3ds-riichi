@@ -10,15 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Download source
+        run: |
+          apt-get update
+          apt-get install -y curl unzip
+          curl -fL https://github.com/wjmkr/3ds-riichi/archive/refs/heads/main.zip -o source.zip
+          unzip -q source.zip
+          cp -a 3ds-riichi-main/. .
 
       - name: Build Riichi
         working-directory: Riichi-v036-source
         run: make
-
 
       - name: Install makerom
         run: |
