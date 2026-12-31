@@ -483,6 +483,7 @@ void bottom(){
 #ifdef __3DS__
 int main(){
  gfxInitDefault();
+ a=Hand{};savedInput.clear();hist.clear();manual=settings=false;mode=panel=0;msg="";
  sound::init();
  while(aptMainLoop()){
  hidScanInput();auto k=hidKeysDown();
