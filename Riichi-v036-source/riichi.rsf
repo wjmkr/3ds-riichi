@@ -1,18 +1,9 @@
-BasicInfo:
-  Title: Riichi
-  CompanyCode: "00"
-  ProductCode: CTR-P-RIIC
-  ContentType: Application
-  Logo: Homebrew
-
-TitleInfo:
-  UniqueId: 0xF0360
-  Category: Application
-
-Option:
-  UseOnSD: true
-  FreeProductCode: true
-  MediaFootPadding: false
-  EnableCrypt: false
-  EnableCompress: true
-
+      - name: Build CIA
+        working-directory: Riichi-v036-source
+        run: |
+          makerom -f cia -o Riichi-v036.cia \
+            -elf Riichi.elf \
+            -target t \
+            -desc app:4 \
+            -exefslogo \
+            -rsf riichi.rsf
