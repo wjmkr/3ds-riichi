@@ -1,0 +1,42 @@
+name: Build Riichi v0.36 CIA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Riichi
+        working-directory: Riichi-v036-source
+        run: make
+
+      - name: Install makerom
+        run: |
+          apt-get update
+          apt-get install -y git build-essential
+          git clone --recursive https://github.com/3DSGuy/Project_CTR.git /tmp/Project_CTR
+          make -C /tmp/Project_CTR/makerom
+          cp /tmp/Project_CTR/makerom/makerom /usr/local/bin/makerom
+
+      - name: Build CIA
+        working-directory: Riichi-v036-source
+        run: |
+          makerom -f cia -o Riichi-v036.cia \
+            -elf Riichi.elf -target t \
+            -exefslogo -major 0 -minor 36 \
+            -rsf riichi.rsf
+
+      - name: Upload files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Riichi-v036
+          path: |
+            Riichi-v036-source/Riichi-v036.cia
+            Riichi-v036-source/Riichi.3dsx
