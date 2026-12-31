@@ -58,10 +58,15 @@ static ndspWaveBuf wave{};
 static short* buffer=nullptr;
 static Result initStatus=0;
 static bool ready=false;
+static int stage=0, played=0, pendingTone=0;
+void effect(int n){pendingTone=n;}
+
 void init(){
+ stage=1;
  initStatus=ndspInit();
  if(R_FAILED(initStatus))return;
- buffer=(short*)linearAlloc(*std::max_element(bytes,bytes+sizeof(bytes)/sizeof(*bytes)));
+ stage=2;
+ buffer=(short*)linearAlloc(std::max<size_t>(12000,*std::max_element(bytes,bytes+sizeof(bytes)/sizeof(*bytes))));
  if(!buffer){ndspExit();return;}
  ndspSetOutputMode(NDSP_OUTPUT_STEREO);
  ndspChnReset(0);
@@ -70,16 +75,18 @@ void init(){
  ndspChnSetFormat(0,NDSP_FORMAT_MONO_PCM16);
  float mix[12]={0.85f,0.85f};
  ndspChnSetMix(0,mix);
- ready=true;
+ ready=true;stage=3;pendingTone=1;
 }
 void tick(){
  if(!ready){queue.clear();return;}
- if(queue.empty()||(wave.status!=NDSP_WBUF_DONE&&wave.status!=NDSP_WBUF_FREE))return;
+ if(wave.status!=NDSP_WBUF_DONE&&wave.status!=NDSP_WBUF_FREE)return;
+ if(pendingTone){int n=pendingTone;pendingTone=0;unsigned count=n==1?4800:1800;unsigned period=24000/(400+n*130);for(unsigned i=0;i<count;++i){int amp=5000*(count-i)/count;buffer[i]=(i%period<period/2)?amp:-amp;}wave={};wave.data_pcm16=buffer;wave.nsamples=count;DSP_FlushDataCache(buffer,count*2);ndspChnWaveBufAdd(0,&wave);++played;return;}
+ if(queue.empty())return;
  Cue c=queue.front();queue.erase(queue.begin());
  wave={};wave.data_pcm16=buffer;wave.nsamples=bytes[c]/2;
  std::copy_n(samples[c],wave.nsamples,buffer);
  DSP_FlushDataCache(buffer,bytes[c]);
- ndspChnWaveBufAdd(0,&wave);
+ ndspChnWaveBufAdd(0,&wave);++played;
 }
 void close(){
  if(buffer){ndspChnWaveBufClear(0);ndspExit();linearFree(buffer);buffer=nullptr;}
