@@ -1,9 +1,15 @@
-      - name: Build CIA
-        working-directory: Riichi-v036-source
-        run: |
-          makerom -f cia -o Riichi-v036.cia \
-            -elf Riichi.elf \
-            -target t \
-            -desc app:4 \
-            -exefslogo \
-            -rsf riichi.rsf
+BasicInfo:
+  Title: Riichi
+  ProductCode: CTR-P-RIIC
+  Logo: Nintendo
+
+TitleInfo:
+  Category: Application
+  UniqueId: 0xF0360
+
+Option:
+  UseOnSD: true
+  FreeProductCode: true
+  MediaFootPadding: false
+  EnableCrypt: false
+  EnableCompress: true
