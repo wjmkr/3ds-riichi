@@ -247,6 +247,26 @@ std::array<int,14> orderedRack(const Hand& hand){
  });
  return display;
 }
+S yakuValue(int value,bool multiple){
+ if(language==1)return multiple?(value==2?"2x Yakuman":"Yakuman"):num(value)+" han";
+ return multiple?(value==2?"2배역만":"역만"):num(value)+"판";
+}
+struct YakuGrid {
+ int cols=1,tag=40,cell=384,stride=388;
+ explicit YakuGrid(const Score& r){
+  int longest=0;
+  for(const auto& item:r.items){
+   longest=max(longest,textWidth(localized(item.first)));
+   tag=max(tag,textWidth(localized(yakuValue(item.second,r.multiple)))+14);
+  }
+  // Use the widest name and value across all pages, even if on different rows.
+  const int need=longest+14+tag;
+  if(r.items.size()>4&&need<=125)cols=3;
+  else if(r.items.size()>1&&need<=190)cols=2;
+  stride=388/cols;
+  cell=stride-4;
+ }
+};
 void top(){
  if(a.extra==3&&!a.calls.empty())a.extra=0;
  if(a.extra==2&&a.ts){a.ipp=false;if(none_of(a.calls.begin(),a.calls.end(),[](Group g){return g.k>=2;}))a.extra=0;}
@@ -306,41 +326,24 @@ void top(){
  }
  if(!manual&&count<14)r.names=num(count)+" / 14"+(hints?"   마지막 손패가 화료패":"");
  if(!manual&&!r.total)label(10,91,r.names);
- auto badgeText=[&](int v)->S{
-  if(language==1)return r.multiple?(v==2?"2x Yakuman":"Yakuman"):num(v)+" han";
-  return r.multiple?(v==2?"2배역만":"역만"):num(v)+"판";
- };
- auto required=[&](int i){
-  const auto& item=r.items[i];
-  return textWidth(localized(item.first))+textWidth(localized(badgeText(item.second)))+32;
- };
- int maxCell=0;
- for(int i=0;i<int(r.items.size());++i)maxCell=max(maxCell,required(i));
- int cap=maxCell<=128?6:maxCell<=192?4:2;
- int pages=(r.items.size()+cap-1)/cap;
+ const YakuGrid grid(r);
+ const int cap=2*grid.cols;
+ const int pages=(int(r.items.size())+cap-1)/cap;
  if(pages<=1)detailPage=0;
  else {detailPage%=pages;label(126,5,num(detailPage+1)+"/"+num(pages),amberLed);}
- int n=min(cap,int(r.items.size())-cap*detailPage);
- int cols=min(cap/2,n==1?1:n<=4?2:3);
- int offsets[4]={};
- int widths[3]={},sum=0;
- for(int i=0;i<n;i++)widths[i%cols]=max(widths[i%cols],required(detailPage*cap+i));
- for(int j=0;j<cols;j++)sum+=widths[j];
- for(int j=0;j<cols;j++)offsets[j+1]=offsets[j]+widths[j]+(384-sum)*(j+1)/cols-(384-sum)*j/cols;
- int start=a.calls.empty()?74:86;
- for(int i=0;i<n;i++){
+ const int start=a.calls.empty()?74:86;
+ for(int i=0;i<cap&&detailPage*cap+i<int(r.items.size());++i){
   const auto &[name,value]=r.items[detailPage*cap+i];
-  int left=8+offsets[i%cols],y=start+i/cols*25;
-  int cell=offsets[i%cols+1]-offsets[i%cols];
-  S tag=badgeText(value);
-  int tagWidth=textWidth(localized(tag))+12;
-  rounded(left,y,cell-5,22,6,r.multiple?0xffe9ba:0xe1efeb);
-  label(left+6,y+2,name,ink,1,cell-tagWidth-14);
-  int badge=r.multiple?0x803813:accent;
-  rounded(left+cell-tagWidth-5,y,tagWidth,22,6,badge);
-  int tw=textWidth(localized(tag));
-  label(left+cell-5-(tagWidth+tw)/2,y+2,tag,0xffffff);
-
+  const int left=8+(i%grid.cols)*grid.stride,y=start+i/grid.cols*25;
+  const int divider=left+grid.cell-grid.tag;
+  const int border=r.multiple?0x803813:accent;
+  // A single outer outline and a straight divider share the same height.
+  rounded(left,y,grid.cell,22,5,border);
+  rounded(left+1,y+1,grid.cell-2,20,4,r.multiple?0xfff1cf:box);
+  rounded(divider,y,grid.tag,22,5,border);
+  rect(divider,y,6,22,border);
+  label(left+7,y+2,name,ink,1,grid.cell-grid.tag-14);
+  centered(divider,y+2,grid.tag,yakuValue(value,r.multiple),0xffffff);
  }
  int y0=135;
  if(r.total){
@@ -551,9 +554,9 @@ void conditions(){
  auto counter=[&](int x,int y,S name,int &v){
   if(tab(x,y,36,29,"-",white))v=max(0,v-1);
   if(tab(x+124,y,36,29,"+",white))v=min(99,v+1);
-  centered(x+36,y+5,88,(language==1&&name=="추가도라"?S("Dora +"):localized(name)+" ")+num(v),navy);
+  centered(x+36,y+5,88,localized(name)+" "+num(v),navy);
  };
- counter(0,153,"추가도라",a.addDora);
+ counter(0,153,"도라",a.addDora);
  if(tab(160,153,160,29," 상황역 "+num(int(a.ipp)+(a.extra!=0)),a.extra||a.ipp?blue:white))openPanel(2);
  counter(0,182,"본장",a.hon);counter(160,182,"공탁",a.sticks);
  if(tab(0,211,320,29,hints?"도움말 ON":"도움말 OFF",hints?blue:navy))hints=!hints;

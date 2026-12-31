@@ -162,7 +162,7 @@ int main(){
  assert(textWidth(" Tsumo")<=69);
  assert(textWidth("D. Riichi")<=76);
  assert(textWidth("Double wind")<150);
- assert(textWidth("Dora +99")<=88);
+ assert(textWidth("Dora 99")<=88);
  for(int c=32;c<=126;c++){
   const auto& g=latin[c-32];
   assert(g.advance>0&&g.w*g.h<=256&&g.top>=0&&g.top+g.h<=18);
@@ -201,6 +201,31 @@ int main(){
   tap(tabs.x(1)-1,15);assert(!manual&&!settings);
   a.tiles={0,1,2,9,10,11,18,19,20,22,22,5,6,7};
   shoulder(true);top();detailPage++;top();assert(shown.total>0);
+ }
+ language=0;
+
+ for(language=0;language<3;language++){
+  const S names[]={"도라","Dora","ドラ"};
+  assert(localized("도라")==names[language]);
+  for(bool limit:{false,true}){
+   Score sample;sample.multiple=limit?3:0;
+   for(const auto& word:translations){
+    S key=word.ko;
+    if(key=="국사무쌍 13면대기"||key=="순정구련보등"||key=="스안커 단기"||
+       key=="삼색동순"||key=="멘젠쯔모"||key=="도라"||key=="더블리치")
+      sample.items.emplace_back(key,limit?2:123);
+   }
+   for(;!sample.items.empty();sample.items.pop_back()){
+    YakuGrid g(sample);
+    assert((g.cols-1)*g.stride+g.cell<=384);
+    for(const auto& item:sample.items){
+     assert(textWidth(localized(item.first))<=g.cell-g.tag-14);
+     assert(textWidth(localized(yakuValue(item.second,limit)))<=g.tag-14);
+    }
+   }
+  }
+  a={};manual=false;settings=true;panel=0;
+  tap(145,165);assert(a.addDora==1);tap(15,165);assert(a.addDora==0);
  }
  language=0;
 }

@@ -74,7 +74,7 @@ static const Translation translations[]={
 {"탕야오","Tanyao","断么九"},{"핑후","Pinfu","平和"},
 {"하네만","Haneman","跳満"},{"하저로어","Houtei","河底撈魚"},
 {"해저모월","Haitei","海底摸月"},{"혼노두","Honroutou","混老頭"},
-{"혼일색","Honitsu","混一色"},{"추가도라","Extra dora","追加ドラ"},
+{"혼일색","Honitsu","混一色"},
 {"후로","Open","副露"},{"손패","Hand","手牌"},{"치","Chi","チー"},
 {"퐁","Pon","ポン"},{"밍깡","Open kan","明槓"},{"안깡","Ankan","暗槓"},
 {"뒷","Ura","裏"},{"표시","Ind.","表示"},{"수동","Manual","手動"},
