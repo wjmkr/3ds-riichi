@@ -481,13 +481,14 @@ void bottom(){
 #ifdef __3DS__
 int main(){
  gfxInitDefault();
- FILE* dspFile=fopen("sdmc:/3ds/dspfirm.cdc","rb");
- long dspSize=-1;
- if(dspFile){if(fseek(dspFile,0,SEEK_END)==0)dspSize=ftell(dspFile);fclose(dspFile);}
- Handle dspHandle=0; Result dspService=srvGetServiceHandle(&dspHandle,"dsp::DSP"); if(R_SUCCEEDED(dspService))svcCloseHandle(dspHandle); 
  sound::init();
  while(aptMainLoop()){
  hidScanInput();auto k=hidKeysDown();
+ static int repeat=0,previous=0;
+ circlePosition cp;hidCircleRead(&cp);
+ int direction=0;
+ if(abs(cp.dx)>45||abs(cp.dy)>45){if(abs(cp.dx)>=abs(cp.dy))direction=cp.dx>0?KEY_DRIGHT:KEY_DLEFT;else direction=cp.dy>0?KEY_DUP:KEY_DDOWN;}
+ if(direction!=previous){repeat=0;previous=direction;if(direction)k|=direction;}else if(direction){++repeat;if(repeat>=18&&(repeat-18)%5==0)k|=direction;}
  if(k&KEY_START)break;
  if(k&KEY_SELECT) sound::effect(1);
  else if(k&KEY_B) sound::effect(2);
@@ -505,10 +506,6 @@ int main(){
  buf=gfxGetFramebuffer(GFX_BOTTOM,GFX_LEFT,NULL,NULL);bottom();
  buf=gfxGetFramebuffer(GFX_TOP,GFX_LEFT,NULL,NULL);top();
  sound::tick();
- char audioDebug[96];
- snprintf(audioDebug,sizeof(audioDebug),"DSP %08lX S%d W%d N%d",(unsigned long)(u32)sound::initStatus,sound::stage,(int)sound::wave.status,sound::played);
- rect(0,204,400,36,0x142c34);label(8,204,audioDebug,0xffffff);
- snprintf(audioDebug,sizeof(audioDebug),"FW %ld SRV %08lX",dspSize,(unsigned long)(u32)dspService);label(8,222,audioDebug,0xffffff);
  gfxFlushBuffers();gfxSwapBuffers();gspWaitForVBlank();
  }
  sound::close();
