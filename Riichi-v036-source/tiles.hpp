@@ -1,5 +1,5 @@
 #pragma once
-// Three RGBA atlases in game tile ID order, including the back at 37.
+// Four RGBA atlases in game tile ID order, including the back at 37.
 extern "C" const unsigned char tileData[];
 asm(".pushsection .rodata\n.balign 4\n.global tileData\ntileData:\n"
     ".incbin \"tiles.rgba\"\n.popsection\n");

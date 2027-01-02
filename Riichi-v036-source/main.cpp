@@ -76,6 +76,21 @@ vector<Move> options(){
  }else if(v.stage==Claim)for(int i=0;i<v.count;i++)list.push_back(v.moves[i]);
  return list;
 }
+// Use the same geometry for the visible tiles and their touch targets.
+struct HandRow {
+ int count,gap,left;
+ explicit HandRow(const View& state):count(state.n){
+  bool drew=state.stage==Play&&state.actor==state.seat&&state.event!=Chi&&state.event!=Pon;
+  gap=drew?6:0;
+  left=(320-22*count-gap)/2;
+ }
+ int x(int i)const{return left+22*i+(i==count-1?gap:0);}
+ int hit(int px,int py)const{
+  if(py>=52&&py<134)for(int i=0;i<count;i++)
+   if(px>=x(i)&&px<x(i)+22)return i;
+  return -1;
+ }
+};
 void lower(){
  width=320;rect(0,0,320,240,bg);
  if(!inRoom){
@@ -108,13 +123,16 @@ void lower(){
  rect(0,0,320,41,ink);
  if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.from)+"  "+rankName(v.last),0xffffff);}
  centered(v.stage==Claim?100:0,11,v.stage==Claim?220:320,declaring?tr("리치할 패 선택","Choose riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
+ HandRow row(v);
+ rounded(0,52,320,82,8,0x114b48);
  for(int i=0;i<v.n;i++){
-  int x=6+i%7*44,y=45+i/7*49;
-  rounded(x+1,y+1,42,47,6,used[i]?0xffd358:i==selected&&mine&&!chiMenu?focus:box);
-  tile(x+9,y+4,v.hand[i],true);
-  if(declaring&&allowed(Reach,i))rect(x+7,y+43,30,3,accent);
+  int x=row.x(i);
+  bool marked=used[i]||(i==selected&&mine&&v.stage==Play);
+  int tone=used[i]?0xffd358:focus;
+  if(marked)rounded(x,65,22,56,5,tone);
+  drawFace(x,79,v.hand[i],21,28,38*(864+1014+294));
+  if(declaring&&allowed(Reach,i))rect(x+2,124,17,4,0x9ce9cc);
  }
- 
  if(list.empty()){centered(0,166,320,person(v.actor),accent);}
  else for(int i=0;i<int(list.size());i++){
   auto m=list[i];S t=caption(m.type);
@@ -174,11 +192,8 @@ void input(u32 k){
  }else if(v.n){
   if(k&KEY_LEFT)selected=(selected+v.n-1)%v.n;
   if(k&KEY_RIGHT)selected=(selected+1)%v.n;
-  if(k&(KEY_UP|KEY_DOWN)){int next=(selected+7)%14;if(next<v.n)selected=next;}
-  if(x>=6&&x<314&&y>=45&&y<143){
-   int i=(y-45)/49*7+(x-6)/44;
-   if(i<v.n){selected=i;action=0;message="";}
-  }
+  int i=HandRow(v).hit(x,y);
+  if(i>=0&&v.stage==Play){selected=i;action=0;message="";}
  }
  if(k&KEY_L)action=(action+count-1)%count;
  if(k&KEY_R)action=(action+1)%count;

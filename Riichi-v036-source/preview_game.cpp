@@ -6,6 +6,7 @@ void dump(int n){
 }
 int main(){using namespace play;buf=screen;language=0;upper();dump(0);lower();dump(1);
  game.start(96,3);inRoom=true;host=true;
+ v=game.view(0);selected=v.n-1;upper();dump(10);lower();dump(11);
  for(int i=0;i<32;i++)game.act(game.s.actor,game.order(game.cpu()));
  v=game.view(game.s.actor);selected=v.n-1;upper();dump(2);lower();dump(3);
  for(language=1;language<3;language++){upper();dump(2+language*2);lower();dump(3+language*2);}
