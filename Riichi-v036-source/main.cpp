@@ -47,6 +47,33 @@ void chip(int x,int y,int w,int h,S t,bool on){
  rounded(x+2,y+2,w-4,h-4,7,on?accent:box);centered(x,y+(h-18)/2,w,t,on?0xffffff:ink);
 }
 void small(int x,int y,int t){drawFace(x,y,t,14,21,38*(864+1014));}
+// DS-Digital italic masks shared with the calculator, 10 x 15 pixels per digit.
+void scoreDigits(int x,int y,int w,S digits,int color){
+ int n=int(digits.size());
+ if(!n)return;
+ int step=min(11,w/n);
+ int start=x+(w-step*n+1)/2;
+ for(int k=0;k<n;k++){
+  int left=start+k*step;
+  char c=digits[k];
+  if(c=='+'||c=='-'){
+   rect(left+1,y+7,step-3,2,color);
+   if(c=='+')rect(left+(step-2)/2,y+4,2,8,color);
+   continue;
+  }
+  const U *mask=payDigits[c-'0'];
+  for(int j=0;j<15;j++)for(int i=0;i<step-1;i++){
+   int alpha=mask[10*j+((2*i+1)*5)/(step-1)];
+   U* dst=buf+3*((left+i)*240+239-y-j);
+   for(int ch=0;ch<3;ch++)dst[ch]=(dst[ch]*(255-alpha)+((color>>(8*ch))&255)*alpha+127)/255;
+  }
+ }
+}
+void scoreLine(int y,S text,S digits,int color){
+ int w=11*int(digits.size()),left=(320-textWidth(text)-12-w)/2;
+ label(left,y,text,color);
+ scoreDigits(left+textWidth(text)+12,y+1,w,digits,color);
+}
 #include "desk.hpp"
 void upper(){
  width=400;rect(0,0,400,240,0x093b38);
@@ -102,7 +129,7 @@ void lower(){
  if(v.stage==End){
   centered(0,6,320,handName(),accent);
   if(v.winner<4){
-   centered(0,32,320,person(v.winner)+"  "+caption(v.method)+"  +"+to_string(v.gain),ink);
+   scoreLine(32,person(v.winner)+"  "+caption(v.method),"+"+to_string(v.gain),ink);
    centered(0,56,320,to_string(v.han)+tr("판"," han","翻")+"   "+to_string(v.fu)+tr("부"," fu","符"),ink);
   }else centered(0,42,320,tr("유국","Draw","流局")+"   "+((v.tenpai&(1<<v.seat))?tr("텐파이","Tenpai","聴牌"):tr("노텐","Noten","ノーテン")),ink);
   bool south=v.enteringSouth();
@@ -113,7 +140,7 @@ void lower(){
   }
   rounded(12,82,296,59,8,south?0x103e3d:box);
   centered(12,89,296,info,south?0xffd779:accent);
-  centered(12,114,296,tr("1위  ","1st  ","1位  ")+person(v.leader())+"  "+to_string(v.points[v.leader()]),south?0xffffff:ink);
+  scoreLine(114,tr("1위  ","1st  ","1位  ")+person(v.leader()),to_string(v.points[v.leader()]),south?0xffffff:ink);
   S next=v.over?tr("새 대국","New game","新規対局"):tr("다음 국","Next hand","次局");
   chip(16,148,288,50,host?"  "+next:tr("방장 대기","Waiting for host","親機を待つ"),host);
   centered(0,207,320,tr("  나가기","  Leave","  戻る"));return;
@@ -136,8 +163,8 @@ void lower(){
   }
  }
  rect(0,0,320,41,ink);
- if(v.stage==Play)centered(0,11,134,(v.kyoku>=4?tr("연장전 ","OT ","延長戦 "):"")+tableName(),0xffd779);
- if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.seatWind(v.from))+"  "+rankName(v.last),0xffffff);}
+ if(!v.rob)centered(0,11,134,(v.kyoku>=4?tr("연장전 ","OT ","延長戦 "):"")+tableName(),0xffd779);
+ if(v.rob){tile(8,2,v.last);label(42,11,wind(v.seatWind(v.from))+"  "+rankName(v.last),0xffffff);}
  centered(v.stage==Claim?100:134,11,v.stage==Claim?220:186,declaring?tr("리치할 패 선택","Riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
  HandRow row(v);
  rounded(0,52,320,82,8,0x114b48);

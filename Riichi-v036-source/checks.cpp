@@ -35,6 +35,7 @@ int main(){
  g.own(0);
  assert(g.act(0,g.order({AddKan,2})));
  assert(g.robbing&&g.s.actor==1&&g.has(Ron)&&g.s.nd==1);
+ assert(g.view(1).rob==1);
  Game pass=g;
  assert(g.act(1,g.order({Ron,0}))&&g.s.stage==End&&g.s.winner==1&&g.s.nd==1);
  assert(pass.act(1,pass.order({Pass,0})));

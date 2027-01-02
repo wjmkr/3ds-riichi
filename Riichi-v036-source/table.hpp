@@ -27,8 +27,9 @@ struct Public {
 struct View:Public {
  Byte seat=0,n=0,hand[14]{},count=0;
  Move moves[48]{};
+ Byte rob=0; // Added kan has no river tile.
  bool valid()const{
-  if(kyoku>7||repeat>1||over>1||magic!=0x524d0102||stage>End||seat>=4||actor>=4||from>=4||by>=4||winner>4||n>14||count>48||nd>5||last>36)return false;
+  if(rob>1||kyoku>7||repeat>1||over>1||magic!=0x524d0102||stage>End||seat>=4||actor>=4||from>=4||by>=4||winner>4||n>14||count>48||nd>5||last>36)return false;
   for(int i=0;i<n;i++)if(hand[i]>36)return false;
   for(int i=0;i<nd;i++)if(dora[i]>36)return false;
   for(int p=0;p<4;p++){
@@ -254,7 +255,7 @@ struct Game {
   return pick;
  }
  View view(int p)const{
-  View v{};static_cast<Public&>(v)=s;v.seat=p;
+  View v{};static_cast<Public&>(v)=s;v.seat=p;v.rob=robbing&&s.stage==Claim;
   for(int q=0;q<4;q++){
    v.nr[q]=0;memset(v.river[q],0,sizeof v.river[q]);
    // One-based declaration position. If claimed, mark the next visible discard.

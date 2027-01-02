@@ -31,7 +31,7 @@ void place(int q,int u,int d,int t,bool sideways=false,bool compact=false,bool h
  int rw=q%2?b:a,rh=q%2?a:b;
  rounded(x,y+2,rw,rh-1,2,0x053d38);
  if(t==37)rounded(x,y+1,rw,rh,2,0xf6e6be);
- if(highlight)rounded(x-1,y-1,rw+2,rh+2,3,gold);
+ if(highlight)rounded(x-1,y-1,rw+2,rh+2,3,0xffb71a);
  drawFace(x,y,t,w,h,compact?tiny:normal,(4-q+sideways)%4);
 }
 void river(int q,int p){
@@ -42,7 +42,7 @@ void river(int q,int p){
   if(i%cols==0)u=-(cols*step)/2;
   bool turned=v.reach[p]==i+1;
   int d=(q%2?51:33)+depth*(i/cols);
-  bool latest=p==v.from&&i+1==v.nr[p]&&v.river[p][i]==v.last&&
+  bool latest=v.stage==Claim&&!v.rob&&p==v.from&&i+1==v.nr[p]&&v.river[p][i]==v.last&&
    (v.event==Drop||v.event==Reach||v.event==Pass);
   place(q,u,d+(turned?(dense?2:4):0),v.river[p][i],turned,dense,latest);
   u+=step+(turned?(dense?4:7):0);
@@ -80,7 +80,7 @@ void player(int q,int p){
  rounded(x+4,y+4,18,18,4,p==v.dealer()?0xc24634:0x2a655f);
  centered(x+4,y+4,18,wind(v.seatWind(p)),ivory);
  centered(x+22,y+4,w-24,who,active?gold:mint);
- centered(x,y+24,w,to_string(v.points[p]),ivory);
+ scoreDigits(x+2,y+26,w-4,to_string(v.points[p]),active?gold:ivory);
  if(v.reach[p])stick(x+4,y+51,w-8);
 }
 // Two-digit live wall counter on the centre unit.
@@ -122,12 +122,7 @@ void draw(){
  if(v.stage==End){
   rounded(29,173,112,40,6,night);
   centered(29,174,112,v.winner==4?tr("유국","Draw","流局"):wind(v.seatWind(v.winner))+" "+caption(v.method),gold);
-  if(v.winner<4)centered(29,192,112,"+"+to_string(v.gain),ivory);
- }else if(v.stage==Claim||v.event==Drop||v.event==Pass||v.event==Reach){
-  rounded(29,173,85,40,6,night);
-  tile(35,175,v.last);
-  centered(60,175,52,wind(v.seatWind(v.from)),mint);
-  centered(60,193,52,rankName(v.last),gold);
+  if(v.winner<4)scoreDigits(29,193,112,"+"+to_string(v.gain),ivory);
  }
 }
 }
