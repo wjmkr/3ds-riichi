@@ -49,8 +49,8 @@ void river(int q,int p){
  }
 }
 void rackAt(int q,int p){
- int n=q?13-3*v.nm[p]+(v.stage==Play&&v.actor==p):v.n;
- bool draw=v.stage==Play&&v.actor==p&&v.event!=Chi&&v.event!=Pon;
+ int n=q?13-3*v.nm[p]+(v.stage==Play&&v.actor==p):0;
+ bool draw=q&&v.stage==Play&&v.actor==p&&v.event!=Chi&&v.event!=Pon;
  int count=n;
  for(int m=0;m<v.nm[p];m++)for(int t:v.melds[p][m])count+=t!=38;
  int pitch=min(15,(224-4*v.nm[p]-5*draw)/max(1,count));
@@ -58,7 +58,7 @@ void rackAt(int q,int p){
  int d=q%2?174:94;
  for(int i=0;i<n;i++){
   if(draw&&i==n-1)u+=5;
-  place(q,u,d,q?37:v.hand[i],false,false,!q&&draw&&i==selected);
+  place(q,u,d,37);
   u+=pitch;
  }
  for(int m=0;m<v.nm[p];m++){
