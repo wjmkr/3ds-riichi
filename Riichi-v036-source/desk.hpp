@@ -77,8 +77,8 @@ void player(int q,int p){
  rounded(x,y+2,w,47,6,0x063831);rounded(x,y,w,47,6,active?gold:0x43877b);
  rounded(x+1,y+1,w-2,45,5,active?0x493922:night);
  S who=p==v.seat?tr("나","You","自分"):(v.humans&(1<<p))?"P"+to_string(p+1):"CPU";
- rounded(x+4,y+4,18,18,4,p==0?0xc24634:0x2a655f);
- centered(x+4,y+4,18,wind(p),ivory);
+ rounded(x+4,y+4,18,18,4,p==v.dealer()?0xc24634:0x2a655f);
+ centered(x+4,y+4,18,wind(v.seatWind(p)),ivory);
  centered(x+22,y+4,w-24,who,active?gold:mint);
  centered(x,y+24,w,to_string(v.points[p]),ivory);
  if(v.reach[p])stick(x+4,y+51,w-8);
@@ -100,7 +100,7 @@ void hub(){
  rounded(151,88,98,64,9,0xcdab66);
  rounded(152,89,96,62,8,night);
  rounded(155,92,90,56,6,0x173940);
- centered(155,92,90,tr("동1국","East 1","東1局"),gold);
+ centered(155,92,90,roundName(v.kyoku),gold);
  counter(v.remaining);
  stick(176,135,27);label(207,129,"x"+to_string(v.sticks),mint);
  if(v.stage!=End){
@@ -121,12 +121,12 @@ void draw(){
  for(int j=0;j<5;j++)small(288+16*j,44,j<v.nd?v.dora[j]:37);
  if(v.stage==End){
   rounded(29,173,112,40,6,night);
-  centered(29,174,112,v.winner==4?tr("유국","Draw","流局"):wind(v.winner)+" "+caption(v.method),gold);
+  centered(29,174,112,v.winner==4?tr("유국","Draw","流局"):wind(v.seatWind(v.winner))+" "+caption(v.method),gold);
   if(v.winner<4)centered(29,192,112,"+"+to_string(v.gain),ivory);
  }else if(v.stage==Claim||v.event==Drop||v.event==Pass||v.event==Reach){
   rounded(29,173,85,40,6,night);
   tile(35,175,v.last);
-  centered(60,175,52,wind(v.from),mint);
+  centered(60,175,52,wind(v.seatWind(v.from)),mint);
   centered(60,193,52,rankName(v.last),gold);
  }
 }

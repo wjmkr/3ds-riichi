@@ -66,5 +66,32 @@ int main(){
  assert(g.view(1).nr[0]==2&&g.view(1).reach[0]==3&&g.view(1).valid());
  g.s.river[0][g.s.nr[0]++]=12;
  assert(g.view(1).reach[0]==3&&g.view(1).river[0][2]==12);
+ // East 4, extension, dealer precedence and carry.
+ Game m;m.start(30,1);m.s.kyoku=3;m.s.winner=1;
+ m.s.points[1]=29900;m.s.points[2]=19100;m.s.sticks=1;
+ m.settle();assert(m.s.enteringSouth()&&!m.s.over);
+ auto stale=m.order({Drop,0});m.start(31,1);
+ assert(m.s.kyoku==4&&m.s.points[1]==29900&&m.s.sticks==1&&m.h[0].wind==1&&!m.act(0,stale));
+ m.s.points[1]=30000;m.s.winner=1;m.settle();assert(m.s.over);
+ m.start(32,1);assert(m.s.kyoku==0&&m.s.points[1]==25000&&!m.s.sticks);
+ m.s.kyoku=3;m.s.points[0]=30000;m.s.winner=1;m.settle();assert(m.s.over&&!m.s.enteringSouth());
+ m.s.winner=3;m.settle();assert(m.s.repeat&&!m.s.over);m.start(33,1);
+ assert(m.s.actor==3&&m.s.honba==1&&m.h[3].seat==0&&m.h[0].seat==1);
+ m.s.kyoku=7;m.s.winner=2;m.s.points[0]=25000;m.settle();assert(m.s.over);
+ int overtimeCount=0,hands=0;
+ for(int humans=1;humans<=4;humans++)for(int seed=1;seed<=12;seed++){
+  Game sim;
+  for(int n=0;n<80;n++){
+   sim.start(seed*251+n,(1<<humans)-1);hands++;
+   assert(sim.s.actor==sim.s.dealer());
+   for(int i=0;i<300&&sim.s.stage!=End;i++)assert(sim.act(sim.s.actor,sim.order(sim.cpu())));
+   assert(sim.s.stage==End&&sim.view(0).valid());
+   int all=sim.s.sticks*1000;for(int score:sim.s.points)all+=score;assert(all==100000);
+   if(sim.s.enteringSouth())overtimeCount++;
+   if(sim.s.over)break;
+  }
+  assert(sim.s.over);
+ }
+ printf("48 matches %d hands %d extensions\n",hands,overtimeCount);
  puts("PASS");
 }

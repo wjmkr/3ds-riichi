@@ -3,8 +3,8 @@
 #include <3ds/services/uds.h>
 namespace radio {
 using namespace table;
-constexpr u32 app=0x524D4A31;
-constexpr char key[]="Riichi Table 3DS 01";
+constexpr u32 app=0x524D4A32;
+constexpr char key[]="Riichi Table 3DS 02";
 constexpr u8 channel=1;
 udsBindContext binding{};
 bool live=false,server=false,started=false;

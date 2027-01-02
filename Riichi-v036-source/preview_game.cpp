@@ -25,4 +25,20 @@ int main(){using namespace play;buf=screen;language=0;upper();dump(0);lower();du
    v=game.view(0);selected=0;upper();dump(12);lower();dump(13);break;
   }
  }
+ solo=true;host=true;
+ for(int seed=1;seed<100;seed++){
+  game=Game{};
+  for(int n=0;n<80;n++){
+   game.start(seed*251+n,1);
+   while(game.s.stage!=End)game.act(game.s.actor,game.order(game.cpu()));
+   if(game.s.enteringSouth()){
+    v=game.view(0);
+    for(language=0;language<3;language++){lower();dump(20+language);}
+    game.start(seed*251+n+1,1);v=game.view(0);language=0;selected=13;
+    upper();dump(23);lower();dump(24);return 0;
+   }
+   if(game.s.over)break;
+  }
+ }
+ return 1;
 }

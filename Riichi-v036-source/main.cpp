@@ -30,7 +30,13 @@ S caption(int k){
  default:return tr("버리기","Discard","打牌");
  }
 }
-S person(int p){return wind(p)+"  "+(p==v.seat?tr("나","You","自分"):(v.humans&(1<<p))?"P"+to_string(p+1):"CPU");}
+S roundName(int k){
+ S n=to_string(k%4+1);
+ return (k<4?tr("동","East ","東"):tr("남","South ","南"))+n+tr("국","","局");
+}
+S overtime(){return tr("연장전","Overtime","延長戦");}
+S handName(){return (v.kyoku>=4?overtime()+"  ":"")+roundName(v.kyoku)+"   "+to_string(v.honba)+tr("본장"," honba","本場");}
+S person(int p){return wind(v.seatWind(p))+"  "+(p==v.seat?tr("나","You","自分"):(v.humans&(1<<p))?"P"+to_string(p+1):"CPU");}
 void chip(int x,int y,int w,int h,S t,bool on){
  rounded(x+2,y+2,w-4,h-4,7,on?accent:box);centered(x,y+(h-18)/2,w,t,on?0xffffff:ink);
 }
@@ -42,7 +48,7 @@ void upper(){
   centered(0,27,400,"R I I C H I    /    L O C A L",0x9ce9cc);
   for(int i=0;i<3;i++)tile(153+i*34,63,31+i,true);
   rounded(146,115,108,9,4,0xfff9e7);rounded(196,116,8,7,3,0xb22424);
-  if(!inRoom)centered(0,162,400,tr("로컬 통신  /  4인 마작","Local wireless  /  Four players","ローカル通信  /  四人麻雀"),0xffffff);
+  if(!inRoom)centered(0,162,400,menu==0?tr("1인 모드  /  나 + CPU 3명","Solo  /  You + 3 CPUs","1人モード  /  自分 + CPU 3人"):tr("로컬 통신  /  4인 마작","Local wireless  /  Four players","ローカル通信  /  四人麻雀"),0xffffff);
   else for(int p=0;p<4;p++)centered(100*p,163,100,person(p),0xffffff);
   centered(0,208,400,message.empty()?"SELECT   KR / EN / JP":message,0xffda80);return;
  }
@@ -83,19 +89,29 @@ struct HandRow {
 void lower(){
  width=320;rect(0,0,320,240,bg);
  if(!inRoom){
-  S choices[]={tr("방 만들기","Host room","部屋を作る"),tr("방 찾기","Join nearby","部屋を探す"),tr("CPU 연습","CPU practice","CPU練習")};
+  S choices[]={tr("1인 모드","Single player","1人モード"),tr("방 만들기","Host room","部屋を作る"),tr("방 찾기","Join nearby","部屋を探す")};
   for(int i=0;i<3;i++)chip(25,18+60*i,270,54,choices[i],menu==i);
   centered(16,208,127,"    OK",accent);startButton(156,208);label(230,208,"EXIT",accent);return;
  }
- if(v.stage==Lobby||v.stage==End){
-  bool lobby=v.stage==Lobby;
-  centered(0,23,320,lobby?tr("대기실","Lobby","待機室"):tr("결과","Result","結果"),accent);
-  if(lobby)centered(0,75,320,tr("빈자리는 CPU가 참여","CPU fills empty seats","空席はCPU"),ink);
-  else if(v.winner<4){
-   centered(0,59,320,person(v.winner)+"  "+caption(v.method),ink);
-   centered(0,88,320,to_string(v.han)+" han   "+to_string(v.fu)+" fu   +"+to_string(v.gain),accent);
-  }else centered(0,76,320,tr("유국","Draw","流局"));
-  chip(16,130,288,55,host?(lobby?tr("시작","Start","開始"):tr("다시 하기","Play again","もう一局")):tr("방장 대기","Waiting for host","親機を待つ"),host);
+ if(v.stage==End){
+  centered(0,6,320,handName(),accent);
+  if(v.winner<4){
+   centered(0,32,320,person(v.winner)+"  "+caption(v.method)+"  +"+to_string(v.gain),ink);
+   centered(0,56,320,to_string(v.han)+tr("판"," han","翻")+"   "+to_string(v.fu)+tr("부"," fu","符"),ink);
+  }else centered(0,42,320,tr("유국","Draw","流局")+"   "+((v.tenpai&(1<<v.seat))?tr("텐파이","Tenpai","聴牌"):tr("노텐","Noten","ノーテン")),ink);
+  bool south=v.enteringSouth();
+  S info=south?overtime()+"   "+roundName(4):v.over?tr("대국 종료","Game over","対局終了"):v.repeat?tr("친 연장","Dealer repeats","連荘"):roundName(v.kyoku+1);
+  rounded(12,82,296,59,8,south?0x103e3d:box);
+  centered(12,89,296,info,south?0xffd779:accent);
+  centered(12,114,296,tr("1위  ","1st  ","1位  ")+person(v.leader())+"  "+to_string(v.points[v.leader()]),south?0xffffff:ink);
+  S next=v.over?tr("새 대국","New game","新規対局"):tr("다음 국","Next hand","次局");
+  chip(16,148,288,50,host?"  "+next:tr("방장 대기","Waiting for host","親機を待つ"),host);
+  centered(0,207,320,tr("  나가기","  Leave","  戻る"));return;
+ }
+ if(v.stage==Lobby){
+  centered(0,23,320,tr("대기실","Lobby","待機室"),accent);
+  centered(0,75,320,tr("빈자리는 CPU가 참여","CPU fills empty seats","空席はCPU"),ink);
+  chip(16,130,288,55,host?tr("시작","Start","開始"):tr("방장 대기","Waiting for host","親機を待つ"),host);
   centered(0,203,320,tr("  나가기","  Leave","  戻る"));return;
  }
  bool mine=v.actor==v.seat;
@@ -110,8 +126,9 @@ void lower(){
   }
  }
  rect(0,0,320,41,ink);
- if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.from)+"  "+rankName(v.last),0xffffff);}
- centered(v.stage==Claim?100:0,11,v.stage==Claim?220:320,declaring?tr("리치할 패 선택","Choose riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
+ if(v.stage==Play)label(6,11,v.kyoku>=4?overtime():roundName(v.kyoku),0xffd779);
+ if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.seatWind(v.from))+"  "+rankName(v.last),0xffffff);}
+ centered(100,11,220,declaring?tr("리치할 패 선택","Choose riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
  HandRow row(v);
  rounded(0,52,320,82,8,0x114b48);
  for(int i=0;i<v.n;i++){
@@ -141,10 +158,10 @@ void reset(){
 }
 void start(){
  if(!solo&&!(radio::mask&14)){message=tr("한 명 더 필요","Need another player","参加者待ち");return;}
- if(!solo&&R_FAILED(udsSetNewConnectionsBlocked(true,true,false))){message="UDS: LOCK ERROR";return;}
- unsigned next=game.s.round+1;
+ if(!solo&&game.s.stage==Lobby&&R_FAILED(udsSetNewConnectionsBlocked(true,true,false))){message="UDS: LOCK ERROR";return;}
+
  game.start(unsigned(svcGetSystemTick()^osGetTime()),solo?1:radio::mask);
- game.s.round=next;v=game.view(0);message="";
+ v=game.view(0);message="";
 }
 void input(u32 k){
  int x=-1,y=-1;
@@ -156,7 +173,7 @@ void input(u32 k){
   if(k&KEY_UP)menu=(menu+2)%3;
   if(x>=25&&x<295&&y>=18&&y<198&&(y-18)%60<54){menu=(y-18)/60;ok=true;}
   if(ok){
-   host=menu!=1;solo=menu==2;
+   host=menu!=2;solo=menu==0;
    if(!solo&&!radio::openRoom(host)){
     char tmp[40];snprintf(tmp,sizeof tmp,"UDS %08lX",(unsigned long)radio::error);
     message=radio::error?S(tmp):tr("방 없음","No room found","部屋なし");return;
@@ -168,7 +185,8 @@ void input(u32 k){
  }
  if(v.stage==Lobby||v.stage==End){
   if(k&KEY_B){reset();return;}
-  if(host&&(ok||(x>=16&&x<304&&y>=130&&y<185)))start();
+  int top=v.stage==End?148:130;
+  if(host&&(ok||(x>=16&&x<304&&y>=top&&y<top+(v.stage==End?50:55))))start();
   return;
  }
  if(v.actor!=v.seat||radio::pending.move.type)return;

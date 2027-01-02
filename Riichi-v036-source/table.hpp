@@ -14,12 +14,19 @@ struct Public {
  Byte humans=1,stage=Lobby,actor=0,from=0,last=0,remaining=70,winner=4,method=0;
  Byte river[4][28]{},nr[4]{},melds[4][4][4]{},nm[4]{},reach[4]{},dora[5]{},nd=1;
  Byte event=0,by=0,sticks=0;
+ // hand 0..3 = East, 4..7 = South. round is the network generation.
+ Byte kyoku=0,repeat=0,over=0,tenpai=0;
+ uint16_t honba=0;
+ int dealer()const{return kyoku%4;}
+ int seatWind(int p)const{return (p+4-dealer())%4;}
+ int leader()const{return max_element(points,points+4)-points;}
+ bool enteringSouth()const{return stage==End&&kyoku==3&&!repeat&&!over;}
 };
 struct View:Public {
  Byte seat=0,n=0,hand[14]{},count=0;
  Move moves[48]{};
  bool valid()const{
-  if(magic!=0x524d0102||stage>End||seat>=4||actor>=4||from>=4||by>=4||winner>4||n>14||count>48||nd>5||last>36)return false;
+  if(kyoku>7||repeat>1||over>1||magic!=0x524d0102||stage>End||seat>=4||actor>=4||from>=4||by>=4||winner>4||n>14||count>48||nd>5||last>36)return false;
   for(int i=0;i<n;i++)if(hand[i]>36)return false;
   for(int i=0;i<nd;i++)if(dora[i]>36)return false;
   for(int p=0;p<4;p++){
@@ -77,12 +84,29 @@ struct Game {
   for(int i=0;i<s.nr[p];i++)if(waits(h[p],norm(s.river[p][i])))return true;
   return false;
  }
+ void settle(){
+  s.stage=End;legal.clear();
+  int d=s.dealer(),top=s.leader();
+  bool keep=s.winner==d||(s.winner==4&&(s.tenpai&(1<<d)));
+  bool target=s.points[top]>=30000;
+  bool stopDealer=keep&&d==top&&((s.kyoku>=3&&target)||s.kyoku==7);
+  s.repeat=keep&&!stopDealer;
+  s.over=*min_element(s.points,s.points+4)<0||(!s.repeat&&((s.kyoku>=3&&target)||s.kyoku==7));
+  if(s.over){s.repeat=0;s.points[top]+=s.sticks*1000;s.sticks=0;}
+ }
+ void exhaust(){
+  int n=0;
+  for(int p=0;p<4;p++)if(ready(h[p])){s.tenpai|=1<<p;++n;}
+  if(n&&n<4)for(int p=0;p<4;p++)
+   s.points[p]+=(s.tenpai&(1<<p))?3000/n:-3000/(4-n);
+  settle();
+ }
  void finish(int p,bool self){
   Score r=score(p,self,s.last);s.winner=p;s.stage=End;s.method=self?Win:Ron;
   s.han=r.han;s.fu=r.fu;s.gain=r.total;s.points[p]+=r.total;
-  if(self){for(int q=0;q<4;q++)if(q!=p)s.points[q]-=q?r.child:r.parent;}
+  if(self){for(int q=0;q<4;q++)if(q!=p)s.points[q]-=(q==s.dealer()?r.parent:r.child);}
   else s.points[s.from]-=r.total-1000*s.sticks;
-  s.sticks=0;legal.clear();
+  s.sticks=0;settle();
  }
  void own(int p){
   s.stage=Play;s.actor=p;legal.clear();auto& v=h[p].tiles;
@@ -102,23 +126,29 @@ struct Game {
   }
  }
  void draw(int p,bool replacement=false){
-  if(!s.remaining){s.stage=End;legal.clear();return;}
+  if(!s.remaining){exhaust();return;}
   if(!s.reach[p])temporary[p]=false;
   rinshan=replacement;afterCall=false;forbidden=otherForbidden=-1;
   auto& v=h[p].tiles;arrange(v);v.push_back(replacement?wall[136-quads]:wall[pos++]);
   --s.remaining;own(p);
  }
  void start(unsigned seed,int humans){
-  *this=Game{};s.round=1;s.rev=1;s.humans=humans;
+  Public prev=s;
+  *this=Game{};s.round=prev.round+1;s.rev=1;s.humans=humans;
+  if(prev.stage==End&&!prev.over){
+   copy(prev.points,prev.points+4,s.points);s.sticks=prev.sticks;
+   s.kyoku=prev.kyoku+!prev.repeat;
+   s.honba=(prev.repeat||prev.winner==4)?prev.honba+1:0;
+  }
   for(int i=0;i<136;i++)wall[i]=i/4;
   for(int i=0;i<3;i++)wall[(4+9*i)*4]=34+i;
   mt19937 rng(seed);shuffle(wall,wall+136,rng);
   for(int p=0;p<4;p++){
-   h[p].seat=p;
+   h[p].seat=s.seatWind(p);h[p].wind=s.kyoku/4;h[p].hon=s.honba;
    for(int j=0;j<13;j++)h[p].tiles.push_back(wall[pos++]);
    arrange(h[p].tiles);
   }
-  s.dora[0]=norm(wall[130]);draw(0);
+  s.dora[0]=norm(wall[130]);draw(s.dealer());
  }
  void revealKan(int p){
   for(auto& b:h)b.ipp=false;
@@ -203,9 +233,9 @@ struct Game {
  Move cpu(){
   for(auto m:legal)if(m.type==Win||m.type==Ron||m.type==Reach||m.type==Ankan||m.type==AddKan||m.type==Kan)return m;
   if(s.stage==Claim){
-   for(auto m:legal)if(m.type==Pon&&(m.arg>=31||m.arg==27+s.actor||m.arg==27))return m;
+   for(auto m:legal)if(m.type==Pon&&(m.arg>=31||m.arg==27+h[s.actor].seat||m.arg==27+h[s.actor].wind))return m;
    // Open a sequence when a value triplet already guarantees a yaku.
-   auto value=[&](int t){return t>=31||t==27||t==27+s.actor;};
+   auto value=[&](int t){return t>=31||t==27+h[s.actor].wind||t==27+h[s.actor].seat;};
    bool secured=false;
    for(auto g:h[s.actor].calls)if(g.k&&value(g.t))secured=true;
    for(int t=27;t<34;t++)if(value(t)&&copies(s.actor,t)>=3)secured=true;
