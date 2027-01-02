@@ -1,11 +1,11 @@
 BasicInfo:
-  Title: Riichi
-  ProductCode: CTR-P-RIIC
+  Title: RTable
+  ProductCode: CTR-P-RTBL
   Logo: Nintendo
 
 TitleInfo:
   Category: Application
-  UniqueId: 0xF0360
+  UniqueId: 0xF0361
 
 Option:
   UseOnSD: true
@@ -23,4 +23,7 @@ AccessControlInfo:
     - "dsp::DSP"
     - "ptm:u"
     - "ndm:u"
+    - "nwm::UDS"
+    - "cfg:u"
     - "ac:u"
+
