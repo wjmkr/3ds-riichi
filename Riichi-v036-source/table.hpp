@@ -20,6 +20,8 @@ struct Public {
  int dealer()const{return kyoku%4;}
  int seatWind(int p)const{return (p+4-dealer())%4;}
  int leader()const{return max_element(points,points+4)-points;}
+ int nextKyoku()const{return kyoku+!repeat;}
+ int nextHonba()const{return (repeat||winner==4)?honba+1:0;}
  bool enteringSouth()const{return stage==End&&kyoku==3&&!repeat&&!over;}
 };
 struct View:Public {
@@ -137,8 +139,8 @@ struct Game {
   *this=Game{};s.round=prev.round+1;s.rev=1;s.humans=humans;
   if(prev.stage==End&&!prev.over){
    copy(prev.points,prev.points+4,s.points);s.sticks=prev.sticks;
-   s.kyoku=prev.kyoku+!prev.repeat;
-   s.honba=(prev.repeat||prev.winner==4)?prev.honba+1:0;
+   s.kyoku=prev.nextKyoku();
+   s.honba=prev.nextHonba();
   }
   for(int i=0;i<136;i++)wall[i]=i/4;
   for(int i=0;i<3;i++)wall[(4+9*i)*4]=34+i;

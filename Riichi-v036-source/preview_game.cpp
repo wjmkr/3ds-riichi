@@ -26,6 +26,22 @@ int main(){using namespace play;buf=screen;language=0;upper();dump(0);lower();du
   }
  }
  solo=true;host=true;
+ for(int seed=1;seed<300;seed++){
+  game=Game{};
+  for(int n=0;n<3;n++){
+   game.start(seed*251+n,1);
+   if(game.s.kyoku!=0)break;
+   v=game.view(0);selected=13;
+   if(n==2){
+    for(language=0;language<3;language++){upper();dump(32+language);lower();dump(35+language);}
+    break;
+   }
+   while(game.s.stage!=End)game.act(game.s.actor,game.order(game.cpu()));
+   if(n==1&&game.s.repeat){v=game.view(0);upper();dump(30);lower();dump(31);}
+  }
+  if(game.s.honba==2&&game.s.kyoku==0)break;
+ }
+ language=0;
  for(int seed=1;seed<100;seed++){
   game=Game{};
   for(int n=0;n<80;n++){

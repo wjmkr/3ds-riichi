@@ -93,5 +93,21 @@ int main(){
   assert(sim.s.over);
  }
  printf("48 matches %d hands %d extensions\n",hands,overtimeCount);
+ Game b;b.start(201,1);
+ for(int i=1;i<=2;i++){
+  b.s.winner=0;b.settle();assert(b.s.nextKyoku()==0&&b.s.nextHonba()==i);
+  b.start(201+i,1);assert(b.s.kyoku==0&&b.s.honba==i);
+  for(int q=0;q<4;q++)assert(b.view(q).honba==i&&b.h[q].hon==i);
+ }
+ b.s.winner=4;b.s.tenpai=2;b.settle();b.start(204,1);
+ assert(b.s.kyoku==1&&b.s.honba==3);
+ b.s.winner=4;b.s.tenpai=2;b.settle();b.start(205,1);
+ assert(b.s.kyoku==1&&b.s.honba==4);
+ b.s.winner=2;b.settle();b.start(206,1);
+ assert(b.s.kyoku==2&&b.s.honba==0);
+ for(bool east:{true,false}){
+  assert(pay(2,30,east,false,2).total-pay(2,30,east,false).total==600);
+  assert(pay(2,30,east,true,2).total-pay(2,30,east,true).total==600);
+ }
  puts("PASS");
 }

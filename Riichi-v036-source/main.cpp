@@ -35,7 +35,13 @@ S roundName(int k){
  return (k<4?tr("동","East ","東"):tr("남","South ","南"))+n+tr("국","","局");
 }
 S overtime(){return tr("연장전","Overtime","延長戦");}
-S handName(){return (v.kyoku>=4?overtime()+"  ":"")+roundName(v.kyoku)+"   "+to_string(v.honba)+tr("본장"," honba","本場");}
+S honbaName(int n){return to_string(n)+tr("본장"," honba","本場");}
+S handName(){return (v.kyoku>=4?overtime()+"  ":"")+roundName(v.kyoku)+"   "+honbaName(v.honba);}
+S tableName(){
+ S shortRound=wind(v.kyoku/4)+to_string(v.kyoku%4+1);
+ S title=(language==1?shortRound:roundName(v.kyoku))+" "+honbaName(v.honba);
+ return textWidth(title)<=90?title:shortRound+" "+honbaName(v.honba);
+}
 S person(int p){return wind(v.seatWind(p))+"  "+(p==v.seat?tr("나","You","自分"):(v.humans&(1<<p))?"P"+to_string(p+1):"CPU");}
 void chip(int x,int y,int w,int h,S t,bool on){
  rounded(x+2,y+2,w-4,h-4,7,on?accent:box);centered(x,y+(h-18)/2,w,t,on?0xffffff:ink);
@@ -100,7 +106,11 @@ void lower(){
    centered(0,56,320,to_string(v.han)+tr("판"," han","翻")+"   "+to_string(v.fu)+tr("부"," fu","符"),ink);
   }else centered(0,42,320,tr("유국","Draw","流局")+"   "+((v.tenpai&(1<<v.seat))?tr("텐파이","Tenpai","聴牌"):tr("노텐","Noten","ノーテン")),ink);
   bool south=v.enteringSouth();
-  S info=south?overtime()+"   "+roundName(4):v.over?tr("대국 종료","Game over","対局終了"):v.repeat?tr("친 연장","Dealer repeats","連荘"):roundName(v.kyoku+1);
+  S info=tr("대국 종료","Game over","対局終了");
+  if(!v.over){
+   S prefix=south?overtime()+"  ":v.repeat?tr("친 연장  ","Dealer repeats  ","連荘  "):"";
+   info=prefix+roundName(v.nextKyoku())+"  "+honbaName(v.nextHonba());
+  }
   rounded(12,82,296,59,8,south?0x103e3d:box);
   centered(12,89,296,info,south?0xffd779:accent);
   centered(12,114,296,tr("1위  ","1st  ","1位  ")+person(v.leader())+"  "+to_string(v.points[v.leader()]),south?0xffffff:ink);
@@ -126,9 +136,9 @@ void lower(){
   }
  }
  rect(0,0,320,41,ink);
- if(v.stage==Play)label(6,11,v.kyoku>=4?overtime():roundName(v.kyoku),0xffd779);
+ if(v.stage==Play)centered(0,11,134,(v.kyoku>=4?tr("연장전 ","OT ","延長戦 "):"")+tableName(),0xffd779);
  if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.seatWind(v.from))+"  "+rankName(v.last),0xffffff);}
- centered(100,11,220,declaring?tr("리치할 패 선택","Choose riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
+ centered(v.stage==Claim?100:134,11,v.stage==Claim?220:186,declaring?tr("리치할 패 선택","Riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
  HandRow row(v);
  rounded(0,52,320,82,8,0x114b48);
  for(int i=0;i<v.n;i++){

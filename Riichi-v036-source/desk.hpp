@@ -100,7 +100,7 @@ void hub(){
  rounded(151,88,98,64,9,0xcdab66);
  rounded(152,89,96,62,8,night);
  rounded(155,92,90,56,6,0x173940);
- centered(155,92,90,roundName(v.kyoku),gold);
+ centered(155,92,90,tableName(),gold);
  counter(v.remaining);
  stick(176,135,27);label(207,129,"x"+to_string(v.sticks),mint);
  if(v.stage!=End){
