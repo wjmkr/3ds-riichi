@@ -14,7 +14,7 @@ static const Translation translations[]={
 {"  후로      입력     취소"," Meld   Add   Cancel"," 副露  入力  取消"},
 {" 이동      선택      닫기"," Move   Select   Close"," 移動  選択  閉じる"},
 {" 론 또는  쯔모를 눌러 계산하세요"," Ron or  Tsumo to score"," ロン /  ツモ で計算"},
-{"SELECT+R  다음 역 목록","SELECT+R: next page","SELECT+R 次の役一覧"},
+{"SELECT+  다음 역 목록","SELECT+: next page","SELECT+ 次の役一覧"},
 {"   마지막 손패가 화료패","  Last tile wins","  最後の牌が和了牌"},
 {"치 첫 패 또는 일반패를 선택하세요","Pick first tile of chi or normal tile","チーの先頭牌か通常牌を選択"},
 {"치는 가장 낮은 숫자를 선택","Chi: choose lowest tile","チーは最小の数牌"},

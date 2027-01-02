@@ -8,7 +8,6 @@
 #include "art.h"
 #include "localize.hpp"
 #include "v037_art.h"
-#include "start.h"
 #include "sound.hpp"
 using S=string;
 using U=unsigned char;
@@ -40,7 +39,7 @@ void rounded(int x,int y,int w,int h,int r,int color){
  }
 }
 #include "latin.h"
-#include "dpad.hpp"
+#include "buttons.hpp"
 bool useLatin(U c){return language==1&&c>=32&&c<=126;}
 int advanceFor(U c){
  if(useLatin(c))return latin[c-32].advance;
@@ -67,7 +66,7 @@ void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
    x+=advance;continue;
   }
   if(l==3&&(U)key[0]==0xee&&(U)key[1]==0x80&&(U)key[2]<=0x86){
-   auto icon=(U)key[2]==0x86?directionPad:padIcons[(U)key[2]-128];
+   auto icon=buttonsRGBA+1296*((U)key[2]-128);
    for(int v=0;v<18;v++)for(int u=0;u<18;u++){
     int xx=x+u,yy=y+v,idx=4*(v*18+u),alpha=icon[idx+3];
     if(xx<0||xx>=width||yy<0||yy>=240)continue;
@@ -352,14 +351,11 @@ void top(){
  }
  rect(0,207,400,33,0xe1ecf1);
  if(msg.size())label(8,211,msg,warm);
- else if(pages>1)label(10,211,"SELECT+R  다음 역 목록",accent);
+ else if(pages>1)label(10,211,"SELECT+  다음 역 목록",accent);
  else if(panel)label(10,211," 이동      선택      닫기",accent);
  else if(manual||settings){
   label(10,211,"  돌아가기");
-  for(int j=0;j<20;j++)for(int i=0;i<70;i++){
-   const U* p=startRGB+3*(70*j+i);
-   pixel(138+i,210+j,(p[0]<<16)|(p[1]<<8)|p[2]);
-  }
+  startButton(141,211);
   label(216,211,"종료");
  }
  else if(a.ind.empty()&&a.ura.empty()&&!hints)return;
