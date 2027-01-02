@@ -12,10 +12,10 @@ for n in "${faces[@]}"; do
   magick "$tmp/Front.png" \( "$tmp/$n.png" -resize 264x352 \) -gravity center -composite "$tmp/$n.png"
  fi
 done
-for size in 24x36 26x39 14x21 21x28; do
+for size in 24x36 26x39 14x21 21x28 10x14; do
  for n in "${faces[@]}"; do
   magick "$tmp/$n.png" -filter Lanczos -resize "$size" -background none -gravity center -extent "$size" -depth 8 RGBA:-
  done
 done > "$tmp/tiles.rgba"
-test "$(wc -c < "$tmp/tiles.rgba")" -eq $((38*4*(864+1014+294+588)))
+test "$(wc -c < "$tmp/tiles.rgba")" -eq $((38*4*(864+1014+294+588+140)))
 cp "$tmp/tiles.rgba" tiles.rgba

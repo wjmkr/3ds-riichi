@@ -35,6 +35,7 @@ void chip(int x,int y,int w,int h,S t,bool on){
  rounded(x+2,y+2,w-4,h-4,7,on?accent:box);centered(x,y+(h-18)/2,w,t,on?0xffffff:ink);
 }
 void small(int x,int y,int t){drawFace(x,y,t,14,21,38*(864+1014));}
+#include "desk.hpp"
 void upper(){
  width=400;rect(0,0,400,240,0x093b38);
  if(!inRoom||v.stage==Lobby){
@@ -45,29 +46,7 @@ void upper(){
   else for(int p=0;p<4;p++)centered(100*p,163,100,person(p),0xffffff);
   centered(0,208,400,message.empty()?"SELECT   KR / EN / JP":message,0xffda80);return;
  }
- label(7,5,tr("동1국","East 1","東1局")+"   "+to_string(v.remaining),0xffffff);
- label(112,5,tr("도라","Dora","ドラ"),0xffda80);
- for(int j=0;j<v.nd;j++)small(157+16*j,3,v.dora[j]);
- if(v.stage==End)centered(238,5,160,v.winner==4?tr("유국","Draw","流局"):wind(v.winner)+" "+caption(v.method)+" +"+to_string(v.gain),0xffda80);
- else centered(238,5,160,person(v.actor)+"  "+(v.stage==Claim?tr("선택","Call","選択"):tr("차례","Turn","手番")),0xffda80);
- for(int q=0;q<4;q++){
-  int p=(v.seat+q+1)%4,y=28+q*53;
-  rounded(4,y,392,50,6,p==v.actor&&v.stage!=End?0x22635b:0x114b48);
-  label(10,y+1,person(p),0xffffff);label(10,y+19,to_string(v.points[p]),0xb5eddc);
-  if(v.reach[p]){
-   rounded(9,y+39,65,9,4,0x072f30);
-   rounded(9,y+38,65,8,4,0xfffae9);
-   rounded(38,y+39,7,6,3,0xcc2029);
-  }
-  int x=81;
-  for(int j=0;j<v.nr[p];j++){
-   if(j==14)x=81;
-   bool sideways=v.reach[p]==j+1;
-   drawFace(x,y+3+j/14*23+(sideways?4:0),v.river[p][j],14,21,38*(864+1014),sideways);
-   x+=sideways?22:15;
-  }
-  for(int j=0;j<v.nm[p];j++)for(int l=0;l<4;l++)small(300+j%2*47+l*10,y+3+j/2*23,v.melds[p][j][l]);
- }
+ desk::draw();
 }
 bool allowed(int k,int arg=0){
  for(int i=0;i<v.count;i++)if(v.moves[i].type==k&&v.moves[i].arg==arg)return true;
