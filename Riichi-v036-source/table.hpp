@@ -23,7 +23,7 @@ struct View:Public {
   for(int i=0;i<n;i++)if(hand[i]>36)return false;
   for(int i=0;i<nd;i++)if(dora[i]>36)return false;
   for(int p=0;p<4;p++){
-   if(nr[p]>28||nm[p]>4)return false;
+   if(reach[p]>nr[p]+1||nr[p]>28||nm[p]>4)return false;
    for(int j=0;j<nr[p];j++)if(river[p][j]>36)return false;
    for(int j=0;j<nm[p];j++)for(auto t:melds[p][j])if(t>38)return false;
   }
@@ -194,7 +194,7 @@ struct Game {
    auto& v=h[p].tiles;s.from=p;s.last=v[m.arg];v.erase(v.begin()+m.arg);arrange(v);
    s.river[p][s.nr[p]++]=s.last;
    h[p].ipp=m.type==Reach;
-   if(m.type==Reach){h[p].reach=s.reach[p]=1;s.points[p]-=1000;++s.sticks;}
+   if(m.type==Reach){h[p].reach=1;s.reach[p]=s.nr[p];s.points[p]-=1000;++s.sticks;}
    priority=distance=0;robbing=false;nextClaim();
   }
   return true;
@@ -225,7 +225,11 @@ struct Game {
   View v{};static_cast<Public&>(v)=s;v.seat=p;
   for(int q=0;q<4;q++){
    v.nr[q]=0;memset(v.river[q],0,sizeof v.river[q]);
-   for(int j=0;j<s.nr[q];j++)if(!taken[q][j])v.river[q][v.nr[q]++]=s.river[q][j];
+   // One-based declaration position. If claimed, mark the next visible discard.
+   for(int j=0;j<s.nr[q];j++){
+    if(j+1==s.reach[q])v.reach[q]=v.nr[q]+1;
+    if(!taken[q][j])v.river[q][v.nr[q]++]=s.river[q][j];
+   }
   }
   for(int x:h[p].tiles)v.hand[v.n++]=x;
   if(s.actor==p)for(auto m:legal)v.moves[v.count++]=m;

@@ -54,5 +54,17 @@ int main(){
  g.s.from=0;g.s.last=2;g.s.nr[0]=1;g.priority=2;g.distance=0;g.nextClaim();
  assert(g.s.actor==1&&g.cpu().type==Chi&&g.act(1,g.order(g.cpu())));
  assert(g.h[1].calls[0].k==0&&g.s.actor==1&&g.s.stage==Play);
+ g.start(87,15);
+ g.h[0].tiles={0,1,2,3,4,5,9,10,11,18,19,20,31,28};
+ g.s.nr[0]=3;g.taken[0][0]=true;g.own(0);
+ assert(g.act(0,g.order({Reach,13})));
+ assert(g.s.points[0]==24000&&g.s.sticks==1&&g.h[0].reach==1);
+ for(int p=0;p<4;p++){
+  View a=g.view(p);assert(a.valid()&&a.reach[0]==3&&a.river[0][2]==28);
+ }
+ g.taken[0][3]=true;
+ assert(g.view(1).nr[0]==2&&g.view(1).reach[0]==3&&g.view(1).valid());
+ g.s.river[0][g.s.nr[0]++]=12;
+ assert(g.view(1).reach[0]==3&&g.view(1).river[0][2]==12);
  puts("PASS");
 }

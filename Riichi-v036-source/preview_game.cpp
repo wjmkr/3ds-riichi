@@ -16,4 +16,13 @@ int main(){using namespace play;buf=screen;language=0;upper();dump(0);lower();du
  rounded(74,95,108,9,4,0xfff9e7);rounded(124,96,8,7,3,0xb22424);dump(8);
  width=48;rect(0,0,48,48,0x093b38);tile(11,2,33,true);
  rounded(4,42,40,4,2,0xfff9e7);rect(22,42,4,4,0xb22424);dump(9);
+ language=0;
+ for(int seed=1;seed<=100;seed++){
+  game.start(seed,3);
+  while(game.s.stage!=End&&!game.s.reach[0])
+   game.act(game.s.actor,game.order(game.cpu()));
+  if(game.s.reach[0]&&game.s.nr[0]>=5&&norm(game.s.last)<27&&game.s.stage!=End){
+   v=game.view(0);selected=0;upper();dump(12);lower();dump(13);break;
+  }
+ }
 }

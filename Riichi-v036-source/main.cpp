@@ -53,9 +53,19 @@ void upper(){
  for(int q=0;q<4;q++){
   int p=(v.seat+q+1)%4,y=28+q*53;
   rounded(4,y,392,50,6,p==v.actor&&v.stage!=End?0x22635b:0x114b48);
-  label(10,y+5,person(p),0xffffff);label(10,y+26,to_string(v.points[p]),0xb5eddc);
-  if(v.reach[p]){rounded(8,y+45,59,4,2,0xffffff);rect(36,y+45,4,4,0xda3636);}
-  for(int j=0;j<v.nr[p];j++)small(85+j%14*15,y+3+j/14*23,v.river[p][j]);
+  label(10,y+1,person(p),0xffffff);label(10,y+19,to_string(v.points[p]),0xb5eddc);
+  if(v.reach[p]){
+   rounded(9,y+39,65,9,4,0x072f30);
+   rounded(9,y+38,65,8,4,0xfffae9);
+   rounded(38,y+39,7,6,3,0xcc2029);
+  }
+  int x=81;
+  for(int j=0;j<v.nr[p];j++){
+   if(j==14)x=81;
+   bool sideways=v.reach[p]==j+1;
+   drawFace(x,y+3+j/14*23+(sideways?4:0),v.river[p][j],14,21,38*(864+1014),sideways);
+   x+=sideways?22:15;
+  }
   for(int j=0;j<v.nm[p];j++)for(int l=0;l<4;l++)small(300+j%2*47+l*10,y+3+j/2*23,v.melds[p][j][l]);
  }
 }
@@ -96,7 +106,7 @@ void lower(){
  if(!inRoom){
   S choices[]={tr("방 만들기","Host room","部屋を作る"),tr("방 찾기","Join nearby","部屋を探す"),tr("CPU 연습","CPU practice","CPU練習")};
   for(int i=0;i<3;i++)chip(25,18+60*i,270,54,choices[i],menu==i);
-  centered(0,208,320,"    A   OK     START   EXIT",accent);return;
+  centered(16,208,127,"    OK",accent);startButton(156,208);label(230,208,"EXIT",accent);return;
  }
  if(v.stage==Lobby||v.stage==End){
   bool lobby=v.stage==Lobby;
@@ -107,7 +117,7 @@ void lower(){
    centered(0,88,320,to_string(v.han)+" han   "+to_string(v.fu)+" fu   +"+to_string(v.gain),accent);
   }else centered(0,76,320,tr("유국","Draw","流局"));
   chip(16,130,288,55,host?(lobby?tr("시작","Start","開始"):tr("다시 하기","Play again","もう一局")):tr("방장 대기","Waiting for host","親機を待つ"),host);
-  centered(0,203,320,tr("B  나가기","B  Leave","B  戻る"));return;
+  centered(0,203,320,tr("  나가기","  Leave","  戻る"));return;
  }
  bool mine=v.actor==v.seat;
  auto list=options();
@@ -142,7 +152,7 @@ void lower(){
   int cols=list.size()>3?3:int(list.size()),w=318/cols;
   chip(1+i%cols*w,146+i/cols*34,w,34,t,i==action);
  }
- centered(0,218,320,message.empty()?(chiMenu?" "+caption(Chi)+"         OK":"   L / R   |   A OK   |   B BACK"):message,warm);
+ centered(0,218,320,message.empty()?(chiMenu?" "+caption(Chi)+"         OK":"    /   |   OK  |   BACK"):message,warm);
 }
 }
 #ifdef __3DS__

@@ -9,7 +9,6 @@
 #include "gamefont.hpp"
 #include "localize.hpp"
 #include "v037_art.h"
-#include "start.h"
 #include "sound.hpp"
 using S=string;
 using U=unsigned char;
@@ -41,7 +40,7 @@ void rounded(int x,int y,int w,int h,int r,int color){
  }
 }
 #include "latin.h"
-#include "dpad.hpp"
+#include "buttons.hpp"
 bool useLatin(U c){return language==1&&c>=32&&c<=126;}
 int advanceFor(U c){
  if(useLatin(c))return latin[c-32].advance;
@@ -68,7 +67,7 @@ void label(int x,int y,S s,int col=ink,int scale=1,int maxW=1000){
    x+=advance;continue;
   }
   if(l==3&&(U)key[0]==0xee&&(U)key[1]==0x80&&(U)key[2]<=0x86){
-   auto icon=(U)key[2]==0x86?directionPad:padIcons[(U)key[2]-128];
+   auto icon=buttonsRGBA+1296*((U)key[2]-128);
    for(int v=0;v<18;v++)for(int u=0;u<18;u++){
     int xx=x+u,yy=y+v,idx=4*(v*18+u),alpha=icon[idx+3];
     if(xx<0||xx>=width||yy<0||yy>=240)continue;
