@@ -11,7 +11,7 @@ magick -size 1024x512 canvas:'#103b3d' \
   -fill '#fffdf4' -draw 'roundrectangle 64,354 484,392 20,20' \
   -fill '#a91e23' -draw 'circle 274,373 285,373' "$tmp/base.png"
 for n in 31 32 33; do
-  magick "$n.webp" -trim +repage -resize 132x212! "$tmp/$n.png"
+  magick "$n.png" -resize 132x198! "$tmp/$n.png"
 done
 magick "$tmp/base.png" \
   "$tmp/31.png" -geometry +64+99 -composite \
@@ -34,7 +34,7 @@ magick -size 384x384 canvas:'#103b3d' \
   -fill '#71918a' -draw 'roundrectangle 202,160 254,197 8,8 roundrectangle 270,160 322,197 8,8 roundrectangle 202,214 254,251 8,8 roundrectangle 270,214 322,251 8,8 roundrectangle 202,268 254,305 8,8' \
   -fill '#bd382e' -draw 'roundrectangle 270,268 322,305 8,8' \
   -fill '#fffdf4' -draw 'rectangle 284,279 308,285 rectangle 284,289 308,295' "$tmp/icon.png"
-magick 33.webp -trim +repage -resize 148x235! "$tmp/icon-tile.png"
+magick 33.png -resize 148x222! "$tmp/icon-tile.png"
 magick "$tmp/icon.png" "$tmp/icon-tile.png" -geometry +32+74 -composite -alpha off PNG24:icon-preview.png
 for n in 24 48; do
   magick icon-preview.png -filter Lanczos -resize "${n}x${n}!" "PNG24:icon-$n.png"

@@ -119,21 +119,7 @@ void centered(int x,int y,int w,const S& key,int color=ink){
  int len=textWidth(text);
  label(x+max(0,(w-len)/2),y,text,color,1,w);
 }
-#include "hand_art.h"
-void tile(int x,int y,int t,bool hand=false){
- int w=hand?26:24,h=hand?39:36;
- rounded(x,y+1,w,h-2,5,0x506e7b);
- rounded(x+1,y+2,w-2,h-4,4,t==37?0xffcf57:0xffffff);
- for(int v=2;v<h-2;v++)for(int u=1;u<w-1;u++){
- int dx=max(0,9-2*min(u,w-1-u)),dy=max(0,11-2*min(v,h-1-v));
- if(dx*dx+dy*dy>64)continue;
- 
- auto p=(t>=31&&t<=33)?(hand?dragonHand[t-31][v*w+u]:dragonArt[t-31][v*w+u]):(hand?handArt[t][v*w+u]:art[t][v*w+u]);
- int col=p[0]*65536+p[1]*256+p[2];
- if(t!=37){int lift=min(33,max(0,min({int(p[0]),int(p[1]),int(p[2])})-160));
- col=(min(255,p[0]+lift)<<16)|(min(255,p[1]+lift)<<8)|min(255,p[2]+lift);}
- pixel(x+u,y+v,col);}
-}
+#include "tiles.hpp"
 Hand a;
 vector<Hand> hist;
 int mode=0,h=3,fi=3;
