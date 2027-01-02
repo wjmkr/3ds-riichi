@@ -30,7 +30,7 @@ void place(int q,int u,int d,int t,bool sideways=false,bool compact=false,bool h
  int y=120+(q==0?d:q==1?-u-a:q==2?-d-b:u);
  int rw=q%2?b:a,rh=q%2?a:b;
  rounded(x,y+2,rw,rh-1,2,0x053d38);
- if(t==37)rounded(x,y+1,rw,rh,2,0xf6ceb0);
+ if(t==37)rounded(x,y+1,rw,rh,2,0xf6e6be);
  if(highlight)rounded(x-1,y-1,rw+2,rh+2,3,gold);
  drawFace(x,y,t,w,h,compact?tiny:normal,(4-q+sideways)%4);
 }
