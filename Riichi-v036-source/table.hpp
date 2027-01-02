@@ -204,6 +204,12 @@ struct Game {
   for(auto m:legal)if(m.type==Win||m.type==Ron||m.type==Reach||m.type==Ankan||m.type==AddKan||m.type==Kan)return m;
   if(s.stage==Claim){
    for(auto m:legal)if(m.type==Pon&&(m.arg>=31||m.arg==27+s.actor||m.arg==27))return m;
+   // Open a sequence when a value triplet already guarantees a yaku.
+   auto value=[&](int t){return t>=31||t==27||t==27+s.actor;};
+   bool secured=false;
+   for(auto g:h[s.actor].calls)if(g.k&&value(g.t))secured=true;
+   for(int t=27;t<34;t++)if(value(t)&&copies(s.actor,t)>=3)secured=true;
+   if(secured)for(auto m:legal)if(m.type==Chi||m.type==Pon)return m;
    return {Pass,0};
   }
   int best=999;Move pick{};
