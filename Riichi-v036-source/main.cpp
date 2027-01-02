@@ -95,16 +95,26 @@ void lower(){
   centered(0,203,320,tr("B  나가기","B  Leave","B  戻る"));return;
  }
  bool mine=v.actor==v.seat;
+ auto list=options();
+ bool chiMenu=!list.empty()&&list.front().type==Chi;
+ bool previewChi=chiMenu&&action<int(list.size())&&list[action].type==Chi;
+ bool used[14]{};
+ if(previewChi){
+  int start=list[action].arg;
+  for(int t=start;t<start+3;t++)if(t!=norm(v.last)){
+   for(int i=0;i<v.n;i++)if(norm(v.hand[i])==t){used[i]=true;break;}
+  }
+ }
  rect(0,0,320,41,ink);
  if(v.stage==Claim){tile(8,2,v.last);label(42,11,wind(v.from)+"  "+rankName(v.last),0xffffff);}
  centered(v.stage==Claim?100:0,11,v.stage==Claim?220:320,declaring?tr("리치할 패 선택","Choose riichi discard","リーチ打牌"):mine?tr("내 차례","Your turn","自分の手番"):tr("대기","Waiting","待機"),0xffffff);
  for(int i=0;i<v.n;i++){
   int x=6+i%7*44,y=45+i/7*49;
-  rounded(x+1,y+1,42,47,6,i==selected&&mine?focus:box);
+  rounded(x+1,y+1,42,47,6,used[i]?0xffd358:i==selected&&mine&&!chiMenu?focus:box);
   tile(x+9,y+4,v.hand[i],true);
   if(declaring&&allowed(Reach,i))rect(x+7,y+43,30,3,accent);
  }
- auto list=options();
+ 
  if(list.empty()){centered(0,166,320,person(v.actor),accent);}
  else for(int i=0;i<int(list.size());i++){
   auto m=list[i];S t=caption(m.type);
@@ -114,7 +124,7 @@ void lower(){
   int cols=list.size()>3?3:int(list.size()),w=318/cols;
   chip(1+i%cols*w,146+i/cols*34,w,34,t,i==action);
  }
- centered(0,218,320,message.empty()?"   L / R   |   A OK   |   B BACK":message,warm);
+ centered(0,218,320,message.empty()?(chiMenu?" "+caption(Chi)+"         OK":"   L / R   |   A OK   |   B BACK"):message,warm);
 }
 }
 #ifdef __3DS__
@@ -157,7 +167,11 @@ void input(u32 k){
  if(v.actor!=v.seat||radio::pending.move.type)return;
  auto list=options();int count=list.size();if(!count)return;
  if(k&KEY_B){declaring=false;action=0;message="";return;}
- if(v.n){
+ if(list.front().type==Chi){
+  if(k&KEY_Y){action=(action+1)%count;if(list[action].type!=Chi)action=0;return;}
+  if(k&KEY_LEFT)action=(action+count-1)%count;
+  if(k&KEY_RIGHT)action=(action+1)%count;
+ }else if(v.n){
   if(k&KEY_LEFT)selected=(selected+v.n-1)%v.n;
   if(k&KEY_RIGHT)selected=(selected+1)%v.n;
   if(k&(KEY_UP|KEY_DOWN)){int next=(selected+7)%14;if(next<v.n)selected=next;}
