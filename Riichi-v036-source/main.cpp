@@ -81,7 +81,7 @@ void lower(){
  if(!inRoom){
   S choices[]={tr("방 만들기","Host room","部屋を作る"),tr("방 찾기","Join nearby","部屋を探す"),tr("CPU 연습","CPU practice","CPU練習")};
   for(int i=0;i<3;i++)chip(25,18+60*i,270,54,choices[i],menu==i);
-  centered(0,208,320,"A   OK       START   EXIT",accent);return;
+  centered(0,208,320,"    A   OK     START   EXIT",accent);return;
  }
  if(v.stage==Lobby||v.stage==End){
   bool lobby=v.stage==Lobby;
@@ -114,7 +114,7 @@ void lower(){
   int cols=list.size()>3?3:int(list.size()),w=318/cols;
   chip(1+i%cols*w,146+i/cols*34,w,34,t,i==action);
  }
- centered(0,218,320,message.empty()?"L / R   |   A  OK   |   B  BACK":message,warm);
+ centered(0,218,320,message.empty()?"   L / R   |   A OK   |   B BACK":message,warm);
 }
 }
 #ifdef __3DS__

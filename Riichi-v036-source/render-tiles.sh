@@ -14,7 +14,7 @@ for n in "${faces[@]}"; do
 done
 for size in 24x36 26x39 14x21; do
  for n in "${faces[@]}"; do
-  magick "$tmp/$n.png" -filter Lanczos -resize "$size!" -depth 8 RGBA:-
+  magick "$tmp/$n.png" -filter Lanczos -resize "$size" -background none -gravity center -extent "$size" -depth 8 RGBA:-
  done
 done > "$tmp/tiles.rgba"
 test "$(wc -c < "$tmp/tiles.rgba")" -eq $((38*4*(864+1014+294)))
