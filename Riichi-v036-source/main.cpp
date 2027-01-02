@@ -34,14 +34,7 @@ S person(int p){return wind(p)+"  "+(p==v.seat?tr("나","You","自分"):(v.human
 void chip(int x,int y,int w,int h,S t,bool on){
  rounded(x+2,y+2,w-4,h-4,7,on?accent:box);centered(x,y+(h-18)/2,w,t,on?0xffffff:ink);
 }
-void small(int x,int y,int t){
- if(t==38)return;
- for(int j=0;j<21;j++)for(int i=0;i<14;i++){
-  int idx=(j*36/21)*24+i*24/14;
-  auto c=t>=31&&t<=33?dragonArt[t-31][idx]:art[t][idx];
-  pixel(x+i,y+j,c[0]*65536+c[1]*256+c[2]);
- }
-}
+void small(int x,int y,int t){drawFace(x,y,t,14,21,38*(864+1014));}
 void upper(){
  width=400;rect(0,0,400,240,0x093b38);
  if(!inRoom||v.stage==Lobby){
