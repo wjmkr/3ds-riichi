@@ -5,6 +5,9 @@
 int language=0;
 struct Translation {const char* ko;const char* en;const char* ja;};
 static const Translation translations[]={
+{"치  |  상대 패 선택","Chi  |  Select called tile","チー  |  牌選択"},
+{"수패를 선택하세요","Choose a suited tile","数牌を選択"},
+{" 치"," Chi"," チー"},
 {" 이동    입력    후로    상황역    취소"," Move  Add  Meld  Yaku  Undo"," 移動  入力  副露  状況  戻る"},
 {"  상황역     전환     닫기"," Yaku   Toggle   Close"," 状況役  切替  閉じる"},
 {"  같은 패 묶기     결정     취소"," Group   OK   Cancel"," 同牌  決定  取消"},

@@ -27,7 +27,9 @@ int main(){
  movePad(0,-1,false);assert(cursor==36);
  movePad(0,1,false);assert(cursor==6);
  for(int i=0;i<4;i++){
+  cursor=6;
   a={};openPanel(1);movePad(i%2,0,false);movePad(0,i/2,true);
+  if(i==0){assert(panel==4);selectItem(6);}
   assert(!panel&&a.calls[0].k==i&&a.calls[0].t==6);
  }
  a={};a.tiles={0,1,2,12,13,14,21,22,23,29,29,5,6,7};
@@ -40,10 +42,10 @@ int main(){
  for(int p:{0,1,2}){panel=p;bottom();fwrite(buf,1,320*240*3,fp);}fclose(fp);
  panel=mode=0; a={};cursor=6;
  for(int i:{1,4,5,6})put(i);
- smartY();assert(!panel&&a.calls.size()==1&&a.calls[0].t==4&&a.tiles.size()==1);
+ smartY();assert(panel==4);selectItem(2);assert(!panel&&a.calls.size()==1&&a.calls[0].t==4&&a.tiles.size()==1);
  undo();assert(a.tiles.size()==4&&a.calls.empty());
  a={};for(int i:{34,5,6})put(i);
- smartY();assert(a.calls[0].red==34);put(34);assert(a.tiles.size()==1&&a.tiles.back()==34);
+ smartY();selectItem(0);assert(a.calls[0].red==34);put(34);assert(a.tiles.size()==1&&a.tiles.back()==34);
  a={};cursor=4;for(int i=0;i<3;i++)put(4);
  smartY();assert(panel==3);
  fp=fopen("/tmp/triple","wb");bottom();fwrite(buf,1,320*240*3,fp);fclose(fp);
@@ -76,7 +78,7 @@ int main(){
  assert(pay(13,30,false,false).limit=="헤아림 역만");
  assert(pay(26,0,false,false,0,0,2).limit=="2배역만");
  sound::cancel();manual=settings=false;panel=mode=0;
- a={};a.tiles={4,5,6};cursor=6;smartY();
+ a={};a.tiles={4,5,6};cursor=6;smartY();assert(sound::queue.empty());selectItem(2);
  assert(sound::queue==vector<sound::Cue>{sound::Chi});
  for(int k=1;k<=3;k++){
   sound::cancel();a={};mode=k+1;put(27);
@@ -151,7 +153,7 @@ int main(){
  put(1);top();assert(orderedRack(a)[13]==1&&a.tiles.back()==1);
  undo();assert(a.tiles==before);assert(orderedRack(a)==rackView);
  a={};hist.clear();cursor=6;for(int t:{30,6,4,5})put(t);
- cursor=5;top();smartY();assert(a.calls.size()==1&&a.calls[0].t==4);
+ cursor=5;top();smartY();selectItem(1);assert(a.calls.size()==1&&a.calls[0].t==4);
  assert(a.tiles==vector<int>{30});
  for(int t:{29,28,27,22,21,20,19,18,9,0})put(t);
  assert(orderedRack(a)[10]==0&&orderedRack(a)[0]==9);
@@ -228,5 +230,14 @@ int main(){
   tap(145,165);assert(a.addDora==1);tap(15,165);assert(a.addDora==0);
  }
  language=0;
+ for(int suit=0;suit<3;suit++)for(int rank=0;rank<9;rank++){
+  a={};hist.clear();mode=panel=0;cursor=suit*10+rank;smartY();selectItem(0);
+  assert(panel==4&&int(chiRows.size())==min({rank+1,9-rank,3}));
+  for(int row:chiRows)assert(row/9==suit&&row%9<=6&&row<=suit*9+rank&&row+2>=suit*9+rank);
+  movePad(1,1,true);assert(a.calls.size()==1&&a.calls[0].called==choice%3);
+  undo();assert(a.calls.empty());
+ }
+ a={};cursor=9;smartY();selectItem(0);selectItem(4);
+ assert(a.calls[0].t==3&&a.calls[0].called==1&&a.calls[0].red==34);
+ undo();cursor=30;smartY();selectItem(0);assert(panel==1&&a.calls.empty());smartY();
 }
-

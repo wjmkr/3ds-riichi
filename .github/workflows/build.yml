@@ -1,4 +1,4 @@
-name: Build Riichi v0.46 CIA
+name: Build Riichi v0.47 CIA
 
 on:
   workflow_dispatch:
@@ -44,12 +44,12 @@ jobs:
           bannertool makebanner -i v037-assets/banner.png -a banner-silent.wav -o Riichi.bnr
           test -s Riichi.smdh
           test -s Riichi.bnr
-          "$DEVKITPRO/tools/bin/3dsxtool" Riichi.elf Riichi-v046.3dsx --smdh=Riichi.smdh
+          "$DEVKITPRO/tools/bin/3dsxtool" Riichi.elf Riichi-v047.3dsx --smdh=Riichi.smdh
 
       - name: Build CIA
         working-directory: Riichi-v036-source
         run: |
-          makerom -f cia -o Riichi-v046.cia \
+          makerom -f cia -o Riichi-v047.cia \
             -elf Riichi.elf \
             -target t \
             -desc app:4 \
@@ -57,14 +57,14 @@ jobs:
             -rsf riichi.rsf \
             -icon Riichi.smdh \
             -banner Riichi.bnr
-          test -s Riichi-v046.cia
-          test -s Riichi-v046.3dsx
+          test -s Riichi-v047.cia
+          test -s Riichi-v047.3dsx
 
       - name: Upload files
         uses: actions/upload-artifact@v4
         with:
-          name: Riichi-v046
+          name: Riichi-v047
           if-no-files-found: error
           path: |
-            Riichi-v036-source/Riichi-v046.cia
-            Riichi-v036-source/Riichi-v046.3dsx
+            Riichi-v036-source/Riichi-v047.cia
+            Riichi-v036-source/Riichi-v047.3dsx

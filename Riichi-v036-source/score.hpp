@@ -19,7 +19,7 @@ Score pay(int h,int f,bool east,bool ts,int hon=0,int sticks=0,int yak=0,bool ki
  result.limit=yak?(yak==1?"역만":to_string(yak)+"배역만"):h>=13?"헤아림 역만":h>=11?"삼배만":h>=8?"배만":h>=6?"하네만":b==2000?"만관":"";
  return result;
 }
-struct Group {int t,k,red=-1;}; // sequence, triplet, open quad, concealed quad
+struct Group {int t,k,red=-1,called=-1;}; // sequence, triplet, open quad, concealed quad
 bool edge(int t){return t>=27||t%9==0||t%9==8;}
 int norm(int i){return i<34?i:4+9*(i-34);}
 int nextTile(int t){return t<27?t/9*9+(t+1)%9:t<31?27+(t-26)%4:31+(t-30)%3;}
@@ -68,7 +68,7 @@ struct Hand{
    int pf=2*((pair>=31)+(pair==27+seat)+(pair==27+wind));
    if(pf==4&&!doubleFu)pf=2;
    for(int j=0;j<(int)gs.size();j++){
-    auto [t,k,red]=gs[j];
+    auto [t,k,red,called]=gs[j];
     if(!k){
      seq[t]++;ns++;out&=t%9==0||t%9==6;
      if(win==j&&(w==t+1||(t%9==0&&w==t+2)||(t%9==6&&w==t)))wait=2;
@@ -129,7 +129,7 @@ struct Hand{
   for(int i:tiles){c[norm(i)]++;bonus+=i>=34;}
   copy(c,c+34,all);
   for(auto g:calls)bonus+=g.red>=34?1+(g.red-34)/3:0;
-  for(auto [t,k,red]:calls)for(int j=0;j<3+(k>=2);j++)all[t+(k?0:j)]++;
+  for(auto [t,k,red,called]:calls)for(int j=0;j<3+(k>=2);j++)all[t+(k?0:j)]++;
   for(int i:ind)bonus+=all[nextTile(i)];
   if(reach&&closed())for(int i:ura)bonus+=all[nextTile(i)];
   auto g=calls;int pairs=0,e=0;
@@ -143,3 +143,4 @@ struct Hand{
   return best;
  }
 };
+

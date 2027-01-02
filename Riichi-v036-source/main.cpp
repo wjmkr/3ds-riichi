@@ -130,7 +130,9 @@ bool manual=false,settings=false;
 S winds[]={"동","남","서","북"},modes[]={"손패","치","퐁","밍깡","안깡","도라표시","뒷표시"};
 S msg;
 S num(int i){return to_string(i);}
-void put(int t){
+void beginChi(int tileIndex,bool tail);
+void put(int t,int called=-1,int chiRed=-1){
+ if(mode==1&&called<0){beginChi(t,false);return;}
  Hand b=a;msg="";
  if(mode>=5){
  auto &v=mode==5?b.ind:b.ura;if(v.size()>=5)return;v.push_back(norm(t));
@@ -139,12 +141,12 @@ void put(int t){
  b.tiles.push_back(t);
  }else{
  if(b.calls.size()>=4||b.tiles.size()+3*b.calls.size()>11||t>=34||(mode==1&&(t>=27||t%9>6))){msg="치 첫 패 또는 일반패를 선택하세요";return;}
- b.calls.push_back({t,mode-1});
+ b.calls.push_back({t,mode-1,chiRed,called});
  }
  int counts[34]{},red[3]{};
  for(int i:b.tiles){counts[norm(i)]++;if(i>=34)red[i-34]++;}
  for(auto g:b.calls)if(g.red>=34)red[(g.red-34)%3]+=1+(g.red-34)/3;
- for(auto [i,k,r]:b.calls)for(int j=0;j<3+(k>=2);j++)counts[i+(k?0:j)]++;
+ for(auto [i,k,r,called]:b.calls)for(int j=0;j<3+(k>=2);j++)counts[i+(k?0:j)]++;
  for(int i:b.ind)counts[i]++;
  for(int i:b.ura)counts[i]++;
  if(*max_element(counts,counts+34)>4||*max_element(red,red+3)>4){msg="같은 패는 4장까지";return;}
@@ -278,7 +280,7 @@ void top(){
  if(!manual){
  rect(0,28,400,42,rack);
  const int meldColors[]={0x006984,0x385497,0x604491,0x37465e};
- for(auto [t,k,r]:a.calls){
+ for(auto [t,k,r,called]:a.calls){
  int rc=r>=34?1+(r-34)/3:0;if(rc)r=34+(r-34)%3;
  rounded(x-2,29,79,56,6,meldColors[k]);
  if(k==2){
@@ -288,6 +290,7 @@ void top(){
  tile(x,32,37);tile(x+51,32,37);
  tile(x+13,32,r<0?t:r);tile(x+38,32,rc>=2?r:t);
  }else for(int j=0;j<3;j++)tile(x+j*25,32,r>=34&&(k?j>=3-rc:t+j==norm(r))?r:t+(k?0:j));
+ if(!k&&called>=0)rounded(x+25*called+1,66,22,3,1,0xffd358);
  centered(x-2,68,79,modes[k+1],0xffffff);x+=81;}
  const auto display=orderedRack(a);
  const int slots=14-3*int(a.calls.size());
@@ -392,7 +395,7 @@ void openPanel(int p){
  manual=settings=false;panel=panel==p?0:p;choice=0;msg="";
 }
 constexpr int pendingCount=3;
-void convertTail(int start,int kind,int count){
+void convertTail(int start,int kind,int count,int called=-1){
  Hand b=a;
  int red=-1,redCount=0;
  for(auto it=b.tiles.end()-count;it!=b.tiles.end();++it)if(*it>=34){red=*it;++redCount;}
@@ -403,20 +406,47 @@ void convertTail(int start,int kind,int count){
   for(auto g:b.calls)if(g.k?g.t==start:start>=g.t&&start<=g.t+2){msg="같은 패는 4장까지";return;}
   if(find(b.ind.begin(),b.ind.end(),start)!=b.ind.end()||find(b.ura.begin(),b.ura.end(),start)!=b.ura.end()){msg="표시패 포함 4장 초과";return;}
  }
- b.calls.push_back({start,kind,red});
+ b.calls.push_back({start,kind,red,called});
  if(!b.closed()){b.ipp=false;b.reach=0;}
  if(b.extra==3)b.extra=0;
  if(b.calls.size()>a.calls.size())sound::call(b.calls.back().k);
  hist.push_back(a);a=b;panel=mode=0;msg="";
 }
+// Rows are sequences containing the cursor. Columns select the claimed tile.
+vector<int> chiRows;
+int chiRed=-1;
+bool chiTail=false;
+void beginChi(int tileIndex,bool tail){
+ int t=norm(tileIndex);
+ if(t>=27){msg="수패를 선택하세요";return;}
+ if(!tail&&(a.calls.size()>=4||a.tiles.size()+3*a.calls.size()>11)){
+  msg="묶음을 넣을 공간이 부족합니다";return;
+ }
+ chiRows.clear();chiTail=tail;chiRed=tileIndex>=34?tileIndex:-1;
+ if(tail){
+  chiRows.push_back(t);choice=norm(a.tiles.back())-t;
+  for(auto it=a.tiles.end()-3;it!=a.tiles.end();++it)if(*it>=34)chiRed=*it;
+ }else{
+  for(int s=max(t/9*9,t-2);s<=min(t,t/9*9+6);s++)chiRows.push_back(s);
+  choice=t-chiRows.front();
+ }
+ panel=4;msg="";
+}
+void confirmChi(int i){
+ if(i<0||i>=int(chiRows.size())*3)return;
+ if(chiTail){convertTail(chiRows[i/3],0,3,i%3);return;}
+ int old=mode;mode=1;size_t before=hist.size();
+ put(chiRows[i/3],i%3,chiRed);mode=old;
+ if(hist.size()!=before){panel=mode=0;a.extra=a.extra==3?0:a.extra;}
+}
 void smartY(){
- if(panel==1||panel==3){panel=0;msg="";return;}
+ if(panel==1||panel==3||panel==4){panel=0;msg="";return;}
  int n=a.tiles.size();
  if(!panel&&!manual&&!settings&&!mode&&n>=3&&norm(a.tiles.back())==norm(tileId(cursor))){
   int v[]={norm(a.tiles[n-3]),norm(a.tiles[n-2]),norm(a.tiles[n-1])};
   sort(v,v+3);
   if(v[0]<27&&v[0]/9==v[2]/9&&v[1]==v[0]+1&&v[2]==v[0]+2){
-   convertTail(v[0],0,3);return;
+   beginChi(v[0],true);return;
   }
   if(v[0]==v[2]){
    if(n>=4&&norm(a.tiles[n-4])==v[0]){convertTail(v[0],3,4);return;}
@@ -426,6 +456,8 @@ void smartY(){
  openPanel(1);
 }
 void selectItem(int i){
+ if(panel==4){confirmChi(i);return;}
+ if(panel==1&&i==0){beginChi(tileId(cursor),false);return;}
  msg="";
  if(panel==3){convertTail(norm(a.tiles.back()),i+pendingCount-2,pendingCount);return;}
  if(panel==1){
@@ -454,6 +486,11 @@ void selectItem(int i){
 }
  
 void movePad(int dx,int dy,bool accept){
+ if(panel==4){
+  int rows=int(chiRows.size());
+  choice=3*((choice/3+rows+dy)%rows)+(choice%3+3+dx)%3;
+  if(accept)confirmChi(choice);return;
+ }
  if(panel){
   if(panel==3){
    int numOptions=6-pendingCount;
@@ -483,6 +520,26 @@ Row panelGrid(){return Row({160,160});}
 // Centre three equal 106px cells on the 320px lower screen.
 Row reachGrid(){return Row({106,106,106},318);}
 void popup(){
+ if(panel==4){
+  centered(0,5,320,"치  |  상대 패 선택",accent);
+  int n=int(chiRows.size());
+  for(int r=0;r<n;r++){
+   int y=29+49*r+(3-n)*24;
+   rounded(10,y,300,47,8,r==choice/3?accent:box);
+   int rank=chiRows[r]%9+1;
+   centered(10,y+14,86,num(rank)+"-"+num(rank+2),r==choice/3?0xffffff:ink);
+   for(int j=0;j<3;j++){
+    int x=96+j*70,t=chiRows[r]+j;
+    if(tx>=x&&tx<x+70&&ty>=y&&ty<y+47){choice=3*r+j;msg="";}
+    if(choice==3*r+j)rounded(x+9,y+2,52,43,7,0xffd358);
+    tile(x+22,y+4,chiRed>=34&&norm(chiRed)==t?chiRed:t,true);
+   }
+  }
+  if(!msg.empty())centered(0,176,320,msg,warm);
+  if(button(8,196,152,42,language==1?" Cancel":" 취소")){panel=0;msg="";return;}
+  if(button(160,196,152,42," 치",true))confirmChi(choice);
+  return;
+ }
  if(panel==3){
   label(16,12,"  같은 패 묶기     결정     취소",accent);
   for(int j=0;j<pendingCount;j++)tile(160-pendingCount*14+j*28,48,a.tiles[a.tiles.size()-pendingCount+j]);
@@ -499,7 +556,7 @@ void popup(){
  label(8,6,meld?"  후로      입력     취소":"  상황역     전환     닫기",accent);
  S opts[]={"리치","더블리치","일발","천화","지화","해저모월","하저로어","영상개화","창깡","상황역 해제",a.ts?"쯔모":"론","완료"};
  bool active[]={a.reach==1,a.reach==2,a.ipp,a.extra==3&&!a.seat,a.extra==3&&a.seat!=0,a.extra==1&&a.ts,a.extra==1&&!a.ts,a.extra==2&&a.ts,a.extra==2&&!a.ts,false,false,false};
- if(meld){tile(146,40,tileId(cursor));centered(0,204,320,"치는 가장 낮은 숫자를 선택");}
+ if(meld){tile(146,40,tileId(cursor));centered(0,204,320," 이동      선택      닫기");}
  const Row row=panelGrid();
  for(int i=0;i<(meld?4:12);i++){
   int y=(meld?88:29)+i/2*(meld?52:35),ht=meld?52:35;
